@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Meal Companion – Datenbanktest</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4ede2; color: #4a0e14; margin: 0; padding: 24px; }
+  h1 { font-weight: 600; margin-top: 0; }
+  .box { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; max-width: 760px; }
+  label { display: block; font-size: 13px; margin: 8px 0 2px; }
+  input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+  button { background: #4a0e14; color: #fff; border: 0; border-radius: 20px; padding: 10px 22px; margin-top: 12px; font-size: 14px; cursor: pointer; }
+  .ok { color: #1c6b3a; } .bad { color: #b3261e; } .info { color: #555; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .card { background: #fff; border-radius: 10px; overflow: hidden; font-size: 12px; }
+  .card img { width: 100%; height: 100px; object-fit: cover; background: #e6ecf5; display: block; }
+  .card div { padding: 6px 8px; }
+  .card.missing img { outline: 3px solid #b3261e; }
+</style>
+</head>
+<body>
+<h1>Meal Companion – Datenbanktest</h1>
+<div class="box">
+  <p>Trage deine Projekt-URL und den <b>öffentlichen</b> Schlüssel ein (anon bzw. „publishable“).
+  Nimm hier <b>nicht</b> den geheimen Schlüssel (service_role bzw. „secret“). Nichts wird gespeichert.</p>
+  <label>Project URL</label>
+  <input id="url" value="https://peknxaztkzsxxeyrspiq.supabase.co">
+  <label>Öffentlicher Schlüssel</label>
+  <input id="key" placeholder="eyJ… oder sb_publishable_…">
+  <button id="go">Test starten</button>
+</div>
+<div class="box" id="result" hidden></div>
+<div id="grid"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const lines = [];
+function out(cls, text) { lines.push(`<div class="${cls}">${cls === 'ok' ? '✓' : cls === 'bad' ? '✗' : '•'} ${text}</div>`); $('result').innerHTML = lines.join(''); }
+
+$('go').onclick = async () => {
+  lines.length = 0; $('grid').innerHTML = ''; $('result').hidden = false; $('result').innerHTML = '';
+  const base = $('url').value.trim().replace(/\/$/, '');
+  const key = $('key').value.trim();
+  if (!key) { out('bad', 'Bitte den öffentlichen Schlüssel eintragen.'); return; }
+  if (key.startsWith('sb_secret_')) { out('bad', 'Das ist der geheime Schlüssel. Bitte den öffentlichen (publishable/anon) nehmen.'); return; }
+  const H = { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}) };
+  const get = async path => {
+    const r = await fetch(base + '/rest/v1/' + path, { headers: H });
+    if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 150));
+    return r.json();
+  };
+  try {
+    const recipes = await get('recipe?select=id,title,photo_url,cook_minutes,diet_type&order=id&limit=1000');
+    out(recipes.length === 100 ? 'ok' : 'bad', `Rezepte lesbar: ${recipes.length} (erwartet 100)`);
+    const ing = await get('ingredient?select=id&limit=1000');
+    out(ing.length === 113 ? 'ok' : 'bad', `Zutaten lesbar: ${ing.length} (erwartet 113)`);
+    const ri = await get('recipe_ingredient?select=recipe_id&limit=5000');
+    out(ri.length === 842 ? 'ok' : 'bad', `Rezeptzutaten: ${ri.length} (erwartet 842)`);
+    const st = await get('recipe_step?select=id&limit=5000');
+    out(st.length === 327 ? 'ok' : 'bad', `Zubereitungsschritte: ${st.length} (erwartet 327)`);
+    const noUrl = recipes.filter(r => !r.photo_url).length;
+    out(noUrl === 0 ? 'ok' : 'bad', noUrl === 0 ? 'photo_url ist bei allen Rezepten gefüllt' : `photo_url fehlt bei ${noUrl} Rezepten (04_photo_urls_fertig.sql ausführen)`);
+
+    // Schreibschutz: mit dem öffentlichen Schlüssel darf niemand Rezepte anlegen
+    const w = await fetch(base + '/rest/v1/recipe', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'Test', cook_minutes: 1, difficulty: 'leicht', diet_type: 'alles', taste: 'mild' }) });
+    out(w.status === 401 || w.status === 403 ? 'ok' : 'bad', `Schreibschutz: Anlegen eines Rezepts wird abgelehnt (Status ${w.status})`);
+    const p = await get('profiles?select=id&limit=5');
+    out(p.length === 0 ? 'ok' : 'bad', 'Profile sind ohne Anmeldung nicht sichtbar');
+
+    out('info', 'Lade die Fotos … (rote Rahmen = Foto fehlt)');
+    const grid = $('grid'); let loaded = 0, failed = 0;
+    await Promise.all(recipes.map(r => new Promise(res => {
+      const c = document.createElement('div'); c.className = 'card';
+      c.innerHTML = `<img alt=""><div><b>${r.id}</b> ${r.title}<br>${r.cook_minutes} Min. · ${r.diet_type}</div>`;
+      const img = c.querySelector('img');
+      img.onload = () => { loaded++; res(); };
+      img.onerror = () => { failed++; c.classList.add('missing'); res(); };
+      img.src = r.photo_url || '';
+      grid.appendChild(c);
+    })));
+    out(failed === 0 ? 'ok' : 'bad', `Fotos geladen: ${loaded} von ${recipes.length}` + (failed ? ` (${failed} fehlen, Dateiname im Storage prüfen)` : ''));
+  } catch (e) {
+    out('bad', 'Fehler: ' + e.message);
+    out('info', 'Mögliche Ursachen: falscher Schlüssel, falsche URL oder 01_schema.sql nicht vollständig ausgeführt.');
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+/* Farben und Grundstil, passend zum Figma-Entwurf (Bordeaux, Hellblau, Beige). Hier zentral anpassen. */
+:root {
+  --bordeaux: #4a0e14;
+  --blau: #a9bcdd;
+  --beige: #f4ede2;
+  --beige-dunkel: #e9dfcf;
+  --weiss: #fffdf9;
+  --text: #2b1a1c;
+  --grau: #6f6460;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--beige);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--bordeaux); font-weight: 500; }
+
+.page { max-width: 520px; margin: 0 auto; padding: 24px 20px 96px; }
+.center { text-align: center; padding: 48px 0; }
+.muted { color: var(--grau); font-size: 14px; }
+.error { color: #b3261e; font-size: 14px; }
+
+/* Bausteine */
+.chip {
+  border: 1px solid var(--beige-dunkel); background: var(--weiss); color: var(--text);
+  border-radius: 999px; padding: 10px 18px; font-size: 15px; cursor: pointer;
+}
+.chip.selected { background: var(--bordeaux); color: #fff; border-color: var(--bordeaux); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.btn {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  background: var(--bordeaux); color: #fff; border: 0; border-radius: 999px;
+  padding: 16px 24px; font-size: 17px; font-weight: 500; cursor: pointer;
+}
+.btn:disabled { opacity: .5; cursor: default; }
+.btn .arrow { background: var(--blau); color: var(--bordeaux); border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; }
+
+.stepper { display: flex; align-items: center; gap: 14px; }
+.stepper button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--blau); color: var(--bordeaux); font-size: 20px; cursor: pointer; }
+
+.progress { height: 6px; background: var(--beige-dunkel); border-radius: 3px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--bordeaux); }
+
+input.field { width: 100%; padding: 14px 16px; border: 1px solid var(--beige-dunkel); border-radius: 14px; background: var(--weiss); font-size: 16px; }
+
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around;
+  background: var(--weiss); border-top: 1px solid var(--beige-dunkel); padding: 10px 0 14px;
+}
+.tabbar a { color: var(--grau); text-decoration: none; font-size: 13px; padding: 4px 14px; }
+.tabbar a.active { color: var(--bordeaux); font-weight: 600; }
+
+.card { background: var(--weiss); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+.card img { width: 100%; height: 160px; object-fit: cover; background: var(--blau); display: block; }
+.card .body { padding: 12px 16px 16px; }
+.card h3 { margin: 0 0 6px; font-size: 19px; }
