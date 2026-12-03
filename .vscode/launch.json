@@ -1,0 +1,40 @@
+{
+  // Starten über "Run and Debug" (Seitenleiste links, Symbol mit ▶ und Käfer):
+  // "Backend + Frontend" auswählen und auf ▶ klicken. Stoppen mit dem roten Quadrat oben.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--reload", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/bin/python",
+      "preLaunchTask": "Backend vorbereiten",
+      "justMyCode": true,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Frontend (React)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/frontend",
+      "preLaunchTask": "Frontend vorbereiten",
+      // Öffnet die App im Browser, sobald Vite bereit ist
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend + Frontend",
+      "configurations": ["Backend (FastAPI)", "Frontend (React)"],
+      "stopAll": true
+    }
+  ]
+}

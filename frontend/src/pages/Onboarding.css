@@ -1,0 +1,164 @@
+/* Nur für den Fragebogen. Alle Regeln beginnen mit .ob-page und beeinflussen den Rest der App nicht.
+   Farben und Schriften wie auf der Login-Seite (Login.css). */
+.ob-page {
+  --o-bg: #f4ede2;
+  --o-maroon: #4a0e14;
+  --o-blue: #9db0d8;
+  --o-sand: #e6dcc8;
+  --o-field: #fffcf5;
+  --o-field-border: #e2d8c4;
+  --o-text-soft: #4d2a2c;
+  --o-muted: #7d6d66;
+  --o-serif: Georgia, "Times New Roman", serif;
+  --o-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--o-bg);
+  color: var(--o-maroon);
+  font-family: var(--o-sans);
+  font-size: 14px;
+}
+.ob-page *, .ob-page *::before, .ob-page *::after { box-sizing: border-box; }
+.ob-page button { font-family: inherit; }
+.ob-page :focus-visible { outline: 3px solid var(--o-blue); outline-offset: 2px; }
+
+.ob-page .ob-container {
+  width: min(100% - 40px, 420px);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0 28px;
+}
+
+/* ---------- Kopfzeile: Zurück, Fortschritt, "1 von 3" ---------- */
+.ob-page .ob-top { display: flex; align-items: center; gap: 14px; }
+.ob-page .ob-back {
+  width: 36px; height: 36px; margin-left: -8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--o-maroon); cursor: pointer;
+}
+.ob-page .ob-back:hover { background: var(--o-sand); }
+.ob-page .ob-progress { flex: 1; display: flex; gap: 6px; }
+.ob-page .ob-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--o-sand); transition: background .25s; }
+.ob-page .ob-progress span.done { background: var(--o-maroon); }
+.ob-page .ob-count { font-size: 13px; color: var(--o-muted); white-space: nowrap; }
+
+/* ---------- Inhalt ---------- */
+.ob-page .ob-main { flex: 1; }
+.ob-page .ob-title {
+  margin: 26px 0 8px;
+  font-family: var(--o-serif);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--o-maroon);
+}
+.ob-page .ob-title em { font-style: italic; }
+.ob-page .ob-sub { margin: 0; font-size: 14px; line-height: 1.45; color: var(--o-muted); }
+
+.ob-page .ob-section { margin-top: 26px; }
+.ob-page .ob-section h2 {
+  margin: 0 0 12px;
+  font-family: var(--o-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--o-maroon);
+}
+
+/* Chips: Grundstil kommt aus theme.css, hier nur an das Design angepasst */
+.ob-page .chips { gap: 8px; }
+.ob-page .chip {
+  min-height: 42px;
+  padding: 0 17px;
+  border-color: var(--o-field-border);
+  background: var(--o-field);
+  color: var(--o-maroon);
+  font-size: 15px;
+}
+.ob-page .chip:hover:not(.selected) { border-color: var(--o-blue); }
+.ob-page .chip.selected { background: var(--o-maroon); border-color: var(--o-maroon); color: #fff; }
+.ob-page .chip.chip-blue.selected { background: var(--o-blue); border-color: var(--o-blue); color: var(--o-maroon); }
+.ob-page .ob-goals { flex-direction: column; align-items: flex-start; }
+
+.ob-page .ob-hint {
+  display: flex; align-items: center; gap: 8px;
+  margin: 12px 0 0; font-size: 13px; color: var(--o-muted);
+}
+
+/* Ernährungsweise: 2 × 2 Kacheln */
+.ob-page .ob-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ob-page .ob-tile {
+  height: 52px;
+  padding: 0 18px;
+  text-align: left;
+  border: 1.5px solid var(--o-field-border);
+  border-radius: 16px;
+  background: var(--o-field);
+  color: var(--o-maroon);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.ob-page .ob-tile:hover:not(.selected) { border-color: var(--o-blue); }
+.ob-page .ob-tile.selected { background: var(--o-maroon); border-color: var(--o-maroon); color: #fff; }
+
+/* Haushaltsgröße */
+.ob-page .ob-household {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 10px 10px 22px;
+  border: 1.5px solid var(--o-field-border);
+  border-radius: 999px;
+  background: var(--o-field);
+}
+.ob-page .ob-household > span { font-family: var(--o-serif); font-style: italic; font-size: 17px; }
+.ob-page .stepper { gap: 12px; }
+.ob-page .stepper span { min-width: 22px; text-align: center; font-size: 16px; font-weight: 600; }
+.ob-page .stepper button {
+  width: 46px; height: 46px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--o-blue); color: var(--o-maroon); font-size: 22px;
+}
+
+/* ---------- Fußbereich ---------- */
+.ob-page .ob-footer { padding-top: 32px; }
+.ob-page .ob-cta {
+  width: 100%;
+  height: 56px;
+  padding: 0 10px 0 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0;
+  border-radius: 999px;
+  background: var(--o-maroon);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ob-page .ob-cta:disabled { opacity: 0.6; cursor: not-allowed; }
+.ob-page .ob-cta-circle {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--o-blue);
+  color: var(--o-maroon);
+}
+.ob-page .ob-note {
+  margin: 14px 8px 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--o-muted);
+}
+.ob-page .ob-error {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f6dcd8;
+  color: #8c1d18;
+  font-size: 13px;
+  line-height: 1.4;
+}
