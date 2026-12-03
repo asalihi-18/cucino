@@ -28,10 +28,14 @@ h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--bordea
 
 /* Bausteine */
 .chip {
-  border: 1px solid var(--beige-dunkel); background: var(--weiss); color: var(--text);
-  border-radius: 999px; padding: 10px 18px; font-size: 15px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1.5px solid var(--beige-dunkel); background: var(--weiss); color: var(--text);
+  border-radius: 999px; padding: 10px 18px; font-size: 15px; font-family: inherit; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
 }
 .chip.selected { background: var(--bordeaux); color: #fff; border-color: var(--bordeaux); }
+.chip.chip-blue.selected { background: var(--blau); color: var(--bordeaux); border-color: var(--blau); }
+.chip-check { flex-shrink: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .btn {
@@ -44,6 +48,7 @@ h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--bordea
 
 .stepper { display: flex; align-items: center; gap: 14px; }
 .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--blau); color: var(--bordeaux); font-size: 20px; cursor: pointer; }
+.stepper button:disabled { opacity: .45; cursor: default; }
 
 .progress { height: 6px; background: var(--beige-dunkel); border-radius: 3px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--bordeaux); }

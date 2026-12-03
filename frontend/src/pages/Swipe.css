@@ -1,0 +1,210 @@
+/* Nur für die Swipe-Seite. Alle Regeln beginnen mit .sw-page und beeinflussen den Rest der App nicht.
+   Farben und Schriften wie auf Login und Fragebogen. */
+.sw-page {
+  --s-bg: #f4ede2;
+  --s-maroon: #4a0e14;
+  --s-blue: #9db0d8;
+  --s-blue-light: #c3d1ea;
+  --s-sand: #e6dcc8;
+  --s-sand-dark: #d8cbb3;
+  --s-field: #fffcf5;
+  --s-field-border: #e2d8c4;
+  --s-muted: #7d6d66;
+  --s-serif: Georgia, "Times New Roman", serif;
+  --s-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--s-bg);
+  color: var(--s-maroon);
+  font-family: var(--s-sans);
+  font-size: 14px;
+  overflow-x: hidden;
+}
+.sw-page *, .sw-page *::before, .sw-page *::after { box-sizing: border-box; }
+.sw-page button { font-family: inherit; }
+.sw-page :focus-visible { outline: 3px solid var(--s-blue); outline-offset: 3px; }
+
+.sw-page .sw-container {
+  width: min(100% - 40px, 420px);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 24px;
+}
+
+/* ---------- Kopf ---------- */
+.sw-page .sw-top { display: flex; justify-content: flex-end; min-height: 28px; }
+.sw-page .sw-skip {
+  padding: 4px 0; border: 0; background: none;
+  color: var(--s-maroon); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer;
+}
+.sw-page .sw-title {
+  margin: 14px 0 8px;
+  font-family: var(--s-serif); font-weight: 400; font-size: 36px; line-height: 1.1; letter-spacing: -0.01em;
+  color: var(--s-maroon);
+}
+.sw-page .sw-title em { font-style: italic; }
+.sw-page .sw-sub { margin: 0; font-size: 14px; line-height: 1.45; color: var(--s-muted); }
+
+.sw-page .sw-progress { display: flex; gap: 5px; margin-top: 18px; }
+.sw-page .sw-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--s-sand); transition: background .25s; }
+.sw-page .sw-progress span.done { background: var(--s-maroon); }
+.sw-page .sw-count { margin: 10px 0 0; font-size: 13px; color: var(--s-muted); }
+
+/* ---------- Kartenstapel ---------- */
+/* Beide Karten liegen in derselben Rasterzelle übereinander; die Höhe ergibt sich aus Foto + Text. */
+.sw-page .sw-stack {
+  display: grid;
+  margin: 18px 0 0;
+}
+.sw-page .sw-card {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--s-field);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(74, 14, 20, 0.10);
+}
+/* Die nächste Karte liegt als beiges Blatt dahinter; ihr Foto lädt schon vor. */
+.sw-page .sw-card-back {
+  background: var(--s-sand-dark);
+  transform: translate(10px, 10px) rotate(3deg);
+  box-shadow: none;
+}
+.sw-page .sw-card-back > * { visibility: hidden; }
+
+.sw-page .sw-card-top {
+  z-index: 1;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform var(--fly, 280ms) ease-out;
+  animation: sw-rise .28s ease-out;
+}
+.sw-page .sw-card-top.dragging { transition: none; cursor: grabbing; }
+@keyframes sw-rise {
+  from { transform: translate(10px, 10px) rotate(3deg) scale(.98); }
+}
+
+/* Foto in voller Breite, immer ganz sichtbar (4:3 wie die Rezeptfotos) */
+.sw-page .sw-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--s-blue);
+  overflow: hidden;
+}
+.sw-page .sw-photo img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sw-page .sw-photo-img { object-fit: contain; }
+.sw-page .sw-photo-fill { object-fit: cover; filter: blur(18px) saturate(1.1); transform: scale(1.15); opacity: .85; }
+.sw-page .sw-photo-empty {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--s-serif); font-style: italic; font-size: 18px; color: var(--s-maroon);
+}
+
+/* Textbereich mit den Kreisen aus dem Design als Akzente */
+/* overflow sichtbar: der dunkle Kreis liegt halb über der Fotokante (die Karte schneidet den Rest ab) */
+.sw-page .sw-body { position: relative; z-index: 1; padding: 18px 22px 22px; background: var(--s-field); }
+.sw-page .sw-circle { position: absolute; border-radius: 50%; pointer-events: none; }
+.sw-page .sw-circle-light { width: 120px; height: 120px; right: -36px; bottom: -44px; background: var(--s-blue-light); }
+.sw-page .sw-circle-dark { width: 34px; height: 34px; right: 58px; top: -17px; background: var(--s-maroon); }
+.sw-page .sw-card-title {
+  position: relative;
+  margin: 0 0 12px;
+  padding-right: 40px;
+  min-height: 2.3em;                /* Platz für zwei Zeilen, damit die Buttons nicht springen */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--s-serif); font-weight: 400; font-size: 25px; line-height: 1.15;
+  color: var(--s-maroon);
+}
+.sw-page .sw-card-title em { font-style: italic; }
+/* Drei Tags in einer Zeile, damit alle Karten gleich hoch sind */
+.sw-page .sw-tags { position: relative; display: flex; flex-wrap: nowrap; gap: 8px; overflow: hidden; }
+.sw-page .sw-tags span {
+  flex-shrink: 0; padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+  background: var(--s-sand); color: var(--s-maroon); font-size: 13px;
+}
+/* Geschmacksrichtung als Label auf dem Foto */
+.sw-page .sw-taste {
+  position: absolute; left: 14px; bottom: 14px; z-index: 1;
+  padding: 6px 13px; border-radius: 999px;
+  background: var(--s-blue-light); color: var(--s-maroon); font-size: 13px; font-weight: 600;
+}
+@media (max-width: 360px) {
+  .sw-page .sw-body { padding: 16px 16px 18px; }
+  .sw-page .sw-tags { gap: 6px; }
+  .sw-page .sw-tags span { padding: 6px 10px; font-size: 12px; }
+}
+
+/* Stempel beim Wischen */
+.sw-page .sw-stamp {
+  position: absolute;
+  top: 22px;
+  z-index: 3;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity .1s;
+}
+.sw-page .sw-stamp-like { left: 20px; transform: rotate(-8deg); background: var(--s-maroon); color: #fff; }
+.sw-page .sw-stamp-nope { right: 20px; transform: rotate(8deg); background: var(--s-field); color: var(--s-maroon); border: 2px solid var(--s-maroon); }
+
+/* ---------- Buttons ---------- */
+.sw-page .sw-actions { display: flex; justify-content: center; gap: 48px; margin-top: 26px; }
+.sw-page .sw-action { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 14px; color: var(--s-muted); }
+.sw-page .sw-btn {
+  width: 72px; height: 72px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.sw-page .sw-btn:hover { transform: scale(1.05); }
+.sw-page .sw-btn:active { transform: scale(0.95); }
+.sw-page .sw-btn-nope { background: var(--s-field); color: var(--s-maroon); border: 1.5px solid var(--s-field-border); }
+.sw-page .sw-btn-like { background: var(--s-maroon); color: #fff; border: 0; }
+
+.sw-page .sw-error {
+  margin: 16px 0 0; padding: 10px 14px; border-radius: 14px;
+  background: #f6dcd8; color: #8c1d18; font-size: 13px; text-align: center;
+}
+
+/* ---------- Ende / leer / laden ---------- */
+.sw-page .sw-status { margin: 120px 0 0; text-align: center; color: var(--s-muted); }
+.sw-page .sw-end { margin-top: 40px; }
+.sw-page .sw-end-icon {
+  width: 72px; height: 72px; margin-bottom: 8px;
+  display: grid; place-items: center;
+  border-radius: 50%; background: var(--s-maroon); color: #fff;
+}
+.sw-page .sw-cta {
+  width: 100%; height: 56px; margin-top: 28px; padding: 0 10px 0 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0; border-radius: 999px; background: var(--s-maroon); color: #fff;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.sw-page .sw-cta-circle {
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--s-blue); color: var(--s-maroon);
+}
+.sw-page .sw-link {
+  display: block; margin: 18px auto 0; padding: 0; border: 0; background: none;
+  color: var(--s-maroon); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+.sw-page .sw-note { margin: auto 8px 0; padding-top: 28px; text-align: center; font-size: 12px; line-height: 1.7; color: var(--s-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-page .sw-card-top { animation: none; transition: none; }
+}

@@ -18,6 +18,14 @@ def diet_allows(profile_diet: str, recipe_diet: str, recipe_is_halal: bool) -> b
     raise ValueError(f"Unbekannte Ernährungsweise: {profile_diet}")
 
 
+def within_cook_time(recipe_minutes: int, max_cook_minutes: int | None) -> bool:
+    """Passt die Kochzeit zum Profil? None heißt "60+ min", also keine Obergrenze.
+
+    Keine harte Regel wie Allergien, aber beim Swipen werden nur Rezepte innerhalb der Kochzeit gezeigt.
+    """
+    return max_cook_minutes is None or recipe_minutes <= max_cook_minutes
+
+
 def recipe_allowed(
     *,
     profile_diet: str,

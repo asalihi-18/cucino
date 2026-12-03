@@ -1,0 +1,31 @@
+{
+  // Läuft automatisch vor dem Start (siehe launch.json): prüft die .env-Datei und
+  // installiert beim ersten Mal die Pakete. Danach geht es ohne Installation weiter.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend vorbereiten",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "command": "if [ ! -f .env ]; then echo 'FEHLT: backend/.env – kopiere backend/.env.example nach backend/.env und trage die Supabase-Werte ein.'; exit 1; fi; if [ ! -x .venv/bin/python ]; then echo 'Richte die Python-Umgebung ein (nur beim ersten Mal) …'; python3 -m venv .venv && .venv/bin/pip install -r requirements.txt; fi",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "revealProblems": "onProblem", "panel": "shared" }
+    },
+    {
+      "label": "Frontend vorbereiten",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "command": "if [ ! -f .env ]; then echo 'FEHLT: frontend/.env – kopiere frontend/.env.example nach frontend/.env und trage die Supabase-Werte ein.'; exit 1; fi; if [ ! -d node_modules ]; then echo 'Installiere die Pakete (nur beim ersten Mal) …'; npm install; fi",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "revealProblems": "onProblem", "panel": "shared" }
+    },
+    {
+      "label": "Backend-Tests",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "command": ".venv/bin/python -m pytest -q",
+      "problemMatcher": [],
+      "group": "test"
+    }
+  ]
+}

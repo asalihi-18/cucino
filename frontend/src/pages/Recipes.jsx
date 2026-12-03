@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import RecipeCard from '../components/RecipeCard.jsx'
 
@@ -20,6 +21,8 @@ export default function Recipes() {
   return (
     <div className="page">
       <h1>Passende Rezepte</h1>
+      {/* Swipen jederzeit erneut starten (Feature 3) */}
+      <p><Link to="/swipe">♡ Entdecken</Link></p>
       {error && <div className="error">{error}</div>}
       {recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)}
     </div>
