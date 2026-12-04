@@ -13,18 +13,35 @@ def recipe_facts(row: dict) -> dict:
     ingredient_ids: ohne Grundzutaten (für Ähnlichkeit und Lieblingszutaten)
     all_ingredient_ids: alle Zutaten (für "mag ich nicht")
     allergen_ids: Allergene aller Zutaten
+    ingredients: Zutaten mit Menge für den Mengenabgleich (services/matching.py)
     """
     items = row.get("recipe_ingredient", [])
     return {
         **{k: v for k, v in row.items() if k != "recipe_ingredient"},
+        "ingredients": [
+            {
+                "ingredient_id": i["ingredient_id"],
+                "name": i["ingredient"].get("name"),
+                "unit": i["ingredient"].get("unit"),
+                "amount": float(i.get("amount") or 0),
+                "is_staple": i["ingredient"]["is_staple"],
+            }
+            for i in items
+        ],
         "all_ingredient_ids": {i["ingredient_id"] for i in items},
         "ingredient_ids": {i["ingredient_id"] for i in items if not i["ingredient"]["is_staple"]},
         "allergen_ids": {a["allergen_id"] for i in items for a in i["ingredient"]["ingredient_allergen"]},
     }
 
 
+def taste_fits(recipe: dict, tastes: set[str]) -> bool:
+    """Nur gewählte Geschmacksrichtungen. Keine gewählt = alle passen."""
+    return not tastes or recipe["taste"] in tastes
+
+
 def fits_profile(recipe: dict, profile: dict) -> bool:
-    """Harte Regeln (Ernährung, Allergien, "mag ich nicht") plus Kochzeit aus dem Fragebogen."""
+    """Harte Regeln (Ernährung, Allergien, "mag ich nicht") plus Kochzeit und Geschmack aus dem Fragebogen.
+    Gilt für Swipe und Rezepte-Seite, nicht für die Bibliothek."""
     return recipe_allowed(
         profile_diet=profile["diet"],
         user_allergen_ids=profile["allergen_ids"],
@@ -33,7 +50,7 @@ def fits_profile(recipe: dict, profile: dict) -> bool:
         recipe_is_halal=recipe["is_halal"],
         recipe_allergen_ids=recipe["allergen_ids"],
         recipe_ingredient_ids=recipe["all_ingredient_ids"],
-    ) and within_cook_time(recipe["cook_minutes"], profile["max_cook_minutes"])
+    ) and within_cook_time(recipe["cook_minutes"], profile["max_cook_minutes"]) and taste_fits(recipe, profile["tastes"])
 
 
 def pick_cards(

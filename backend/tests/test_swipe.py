@@ -74,9 +74,15 @@ def test_lieblingszutaten_und_geschmack_zuerst():
         _recipe(2, taste="würzig", ingredients={10, 11}),   # zwei Lieblingszutaten
         _recipe(3, taste="frisch", ingredients={51}),
     ]
-    p = _profile(liked_ids={10, 11}, tastes={"frisch"})
+    p = _profile(liked_ids={10, 11}, tastes={"frisch", "würzig"})
     cards = pick_cards(recipes, p, {}, rng=random.Random(0))
-    assert [r["id"] for r in cards] == [2, 3, 1]
+    assert [r["id"] for r in cards] == [2, 3]   # süß nicht gewählt -> keine Karte
+
+
+def test_ohne_gewaehlten_geschmack_alle_karten():
+    recipes = [_recipe(1, taste="süß"), _recipe(2, taste="herzhaft")]
+    cards = pick_cards(recipes, _profile(tastes=set()), {}, rng=random.Random(0))
+    assert sorted(r["id"] for r in cards) == [1, 2]
 
 
 def test_aehnlichkeit():

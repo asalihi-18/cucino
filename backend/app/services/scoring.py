@@ -58,5 +58,24 @@ def swipe_priority(
     return score
 
 
-def score_recipe(recipe: dict, match, swipes: list[dict], ratings: list[dict]) -> float:
-    raise NotImplementedError("Phase 6/8")
+def score_recipe(
+    recipe: dict,
+    *,
+    liked_ingredient_ids: set[int],
+    tastes: set[str],
+    liked_recipes: list[dict],
+    disliked_recipes: list[dict],
+) -> float:
+    """Persönliche Vorliebe für die Rezepte-Seite (Phase 6): dieselben Signale wie beim Swipen.
+
+    Ein nach rechts gewischtes Rezept ist zu sich selbst ähnlich (1.0) und rutscht dadurch nach oben,
+    ein nach links gewischtes nach unten.
+    TODO Phase 8: Bewertungen einbeziehen (TASTY höher, TOO_COMPLEX einfachere bevorzugen, BORING mehr Abwechslung).
+    """
+    return swipe_priority(
+        recipe,
+        liked_ingredient_ids=liked_ingredient_ids,
+        tastes=tastes,
+        liked_recipes=liked_recipes,
+        disliked_recipes=disliked_recipes,
+    )

@@ -33,13 +33,10 @@ function RecipeSwipeCard({ card }) {
   const [main, accent] = splitTitle(card.title)
   return (
     <>
-      {/* Das ganze Foto ist sichtbar. Hochformat-Fotos füllen die Ränder mit einer weichgezeichneten Kopie. */}
+      {/* Foto im Format 4:3 wie überall; Hochformat-Fotos werden oben und unten gekürzt */}
       <div className="sw-photo">
         {card.photo_url ? (
-          <>
-            <img className="sw-photo-fill" src={card.photo_url} alt="" draggable="false" />
-            <img className="sw-photo-img" src={card.photo_url} alt="" draggable="false" />
-          </>
+          <img className="sw-photo-img" src={card.photo_url} alt="" draggable="false" />
         ) : (
           <span className="sw-photo-empty">Rezeptfoto</span>
         )}
