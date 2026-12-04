@@ -21,7 +21,7 @@ body {
 
 h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--bordeaux); font-weight: 500; }
 
-.page { max-width: 520px; margin: 0 auto; padding: 24px 20px 96px; }
+.page { max-width: 520px; margin: 0 auto; padding: 24px 20px 110px; } /* unten Platz für die Tab-Leiste */
 .center { text-align: center; padding: 48px 0; }
 .muted { color: var(--grau); font-size: 14px; }
 .error { color: #b3261e; font-size: 14px; }
@@ -55,12 +55,27 @@ h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--bordea
 
 input.field { width: 100%; padding: 14px 16px; border: 1px solid var(--beige-dunkel); border-radius: 14px; background: var(--weiss); font-size: 16px; }
 
+/* Tab-Leiste wie im Design: dunkle schwebende Leiste, aktiver Reiter als hellblaue Pille */
 .tabbar {
-  position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around;
-  background: var(--weiss); border-top: 1px solid var(--beige-dunkel); padding: 10px 0 14px;
+  position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(100% - 28px, 480px);
+  display: flex; justify-content: space-between; gap: 4px;
+  padding: 6px; border-radius: 999px;
+  background: #2a1617;
+  box-shadow: 0 8px 24px rgba(42, 22, 23, 0.25);
 }
-.tabbar a { color: var(--grau); text-decoration: none; font-size: 13px; padding: 4px 14px; }
-.tabbar a.active { color: var(--bordeaux); font-weight: 600; }
+.tabbar a {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 48px; padding: 0 8px; border-radius: 999px;
+  color: #efe6d8; text-decoration: none; font-size: 14px;
+}
+.tabbar a:hover:not(.active) { background: rgba(255, 255, 255, 0.08); }
+.tabbar a.active { background: var(--blau); color: var(--bordeaux); font-weight: 600; }
+.tabbar a:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+@media (max-width: 380px) {
+  .tabbar a { flex-direction: column; gap: 2px; font-size: 11px; min-height: 52px; }
+}
 
 .card { background: var(--weiss); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
 .card img { width: 100%; height: 160px; object-fit: cover; background: var(--blau); display: block; }
