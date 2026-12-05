@@ -1,0 +1,85 @@
+/* Ergänzung zu Onboarding.css für die Profilseite. Alle Regeln beginnen mit .ob-page und beeinflussen den Rest der App nicht. */
+
+/* Platz für die Tab-Leiste unten */
+.ob-page.pf-page .ob-container { min-height: auto; padding-top: 3px; padding-bottom: 120px; }
+
+/* ---------- Kopfkarte wie im Entwurf "Dein Profil" ---------- */
+.ob-page .pf-hero {
+  position: relative;
+  min-height: 190px;
+  padding: 27px;
+  border-radius: 24px;
+  background: var(--o-blue);
+  overflow: hidden;
+}
+.ob-page .pf-hero-circle { position: absolute; border-radius: 50%; }
+.ob-page .pf-hero-circle-light { width: 150px; height: 150px; top: -35px; right: -37px; background: #b9cbe4; }
+.ob-page .pf-hero-circle-dark { width: 94px; height: 94px; left: 251px; bottom: -52px; background: var(--o-maroon); }
+.ob-page .pf-hero-label {
+  position: relative; margin: 0;
+  font-size: 12px; line-height: 14px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--o-maroon);
+}
+.ob-page .pf-hero-title {
+  position: relative; margin: 16px 0 6px;
+  font-family: var(--o-serif); font-weight: 400; font-size: 40px; line-height: 1.12; letter-spacing: -0.01em;
+  color: var(--o-maroon);
+}
+.ob-page .pf-hero-title em { font-style: italic; }
+.ob-page .pf-hero-sub { position: relative; margin: 0; font-size: 14px; line-height: 1.32; color: var(--o-text-soft); }
+
+.ob-page .pf-loading { margin: 32px 0; text-align: center; color: var(--o-muted); }
+.ob-page .pf-loaderror { margin-top: 24px; }
+.ob-page .pf-loaderror .ob-error { margin-bottom: 12px; }
+
+/* ---------- Speichern ---------- */
+.ob-page .pf-save { margin-top: 32px; }
+.ob-page .pf-save .ob-error { margin-bottom: 14px; }
+
+/* ---------- Links ---------- */
+.ob-page .pf-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.ob-page .pf-links a { color: var(--o-maroon); font-size: 15px; text-decoration: underline; }
+
+/* ---------- Konto ---------- */
+.ob-page .pf-account { padding-top: 24px; border-top: 1.5px solid var(--o-sand); }
+.ob-page .pf-email { margin: 0 0 16px; color: var(--o-muted); word-break: break-all; }
+.ob-page .pf-email strong { color: var(--o-maroon); font-weight: 600; }
+
+.ob-page .pf-btn {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ob-page .pf-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.ob-page .pf-btn-outline { border: 1.5px solid var(--o-maroon); background: transparent; color: var(--o-maroon); }
+.ob-page .pf-btn-danger { border: 1.5px solid #8c1d18; background: transparent; color: #8c1d18; }
+.ob-page .pf-btn-danger-solid { border: 0; background: #8c1d18; color: #fff; }
+
+/* ---------- Sicherheitsabfrage beim Löschen ---------- */
+.ob-page .pf-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(42, 22, 23, 0.55);
+}
+.ob-page .pf-dialog {
+  width: min(100%, 380px);
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--o-field);
+  color: var(--o-maroon);
+}
+.ob-page .pf-dialog h2 {
+  margin: 0 0 10px;
+  font-family: var(--o-serif); font-weight: 400; font-size: 24px; line-height: 1.15;
+  color: var(--o-maroon);
+}
+.ob-page .pf-dialog p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: var(--o-text-soft); }
+.ob-page .pf-dialog .ob-error { margin: 12px 0 0; }
+.ob-page .pf-dialog .pf-btn:first-of-type { margin-top: 18px; }
