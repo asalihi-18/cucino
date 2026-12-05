@@ -59,19 +59,21 @@ def pick_cards(
     swipes: dict[int, bool],
     count: int = 10,
     rng: random.Random | None = None,
+    blocked: set[int] = frozenset(),
 ) -> list[dict]:
     """Die nächsten Karten: nur passende Rezepte, die noch nicht gewischt wurden, wahrscheinlich Gefallendes zuerst.
 
     recipes: Ergebnis von recipe_facts
     profile: diet, max_cook_minutes, allergen_ids, liked_ids, disliked_ids, tastes
     swipes:  {recipe_id: liked}
+    blocked: "Nicht nochmal" und sehr ähnliche (services/ratings.blocked_ids)
     """
     rng = rng or random.Random()
     by_id = {r["id"]: r for r in recipes}
     liked = [by_id[i] for i, ok in swipes.items() if ok and i in by_id]
     disliked = [by_id[i] for i, ok in swipes.items() if not ok and i in by_id]
 
-    candidates = [r for r in recipes if r["id"] not in swipes and fits_profile(r, profile)]
+    candidates = [r for r in recipes if r["id"] not in swipes and r["id"] not in blocked and fits_profile(r, profile)]
     scored = [
         (
             swipe_priority(

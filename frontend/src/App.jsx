@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import Recipes from './pages/Recipes.jsx'
 import RecipeDetail from './pages/RecipeDetail.jsx'
+import Rating from './pages/Rating.jsx'
 import Swipe from './pages/Swipe.jsx'
 import Pantry from './pages/Pantry.jsx'
 import Shopping from './pages/Shopping.jsx'
@@ -44,6 +45,7 @@ export default function App() {
       <Route element={<RequireOnboarded />}>
         <Route path="/" element={<Recipes />} />
         <Route path="/recipes/:id" element={<RecipeDetail />} />
+        <Route path="/recipes/:id/cooked" element={<Rating />} />
         <Route path="/pantry" element={<Pantry />} />
         <Route path="/shopping" element={<Shopping />} />
         <Route path="/profile" element={<Profile />} />

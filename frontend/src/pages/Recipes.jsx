@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api/backend.js'
 import RecipeCard from '../components/RecipeCard.jsx'
 import './Recipes.css'
@@ -15,6 +15,8 @@ const HeartIcon = () => (
 // Daten: GET /recipes/suggestions, Auswahl: POST/DELETE /shopping/selection/{id}
 export default function Recipes() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const rated = location.state?.rated // Titel des gerade bewerteten Gerichts (von pages/Rating.jsx)
   const [data, setData] = useState(null) // { pantry_empty, recipes }
   const [tab, setTab] = useState('all')
   const [error, setError] = useState('')
@@ -58,6 +60,12 @@ export default function Recipes() {
           <Link to="/swipe" className="rz-discover"><HeartIcon /> Entdecken</Link>
         </div>
       </header>
+
+      {rated !== undefined && (
+        <p className="rz-hint rz-thanks" role="status">
+          Danke! Deine Bewertung{rated ? <> für <strong>{rated}</strong></> : ''} ist gespeichert, die Vorschläge sind angepasst.
+        </p>
+      )}
 
       {error && (
         <div className="rz-message">
