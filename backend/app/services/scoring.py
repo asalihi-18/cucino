@@ -1,6 +1,6 @@
 """Sortierung und Persönlichkeit der Vorschläge (Phase 4, 6 und 8).
 
-TODO Phase 6/8: Idee für die Reihenfolge auf der Startseite
+Reihenfolge auf der Startseite (umgesetzt in services/suggestions.py und services/ratings.py):
   1. Sofort kochbare Rezepte bzw. die mit den wenigsten fehlenden Zutaten zuerst (services/matching.py)
   2. Innerhalb davon höher: Rezepte, die ähnlich zu nach rechts gewischten Rezepten sind
      und zu Rezepten mit Bewertung TASTY
@@ -69,8 +69,7 @@ def score_recipe(
     """Persönliche Vorliebe für die Rezepte-Seite (Phase 6): dieselben Signale wie beim Swipen.
 
     Ein nach rechts gewischtes Rezept ist zu sich selbst ähnlich (1.0) und rutscht dadurch nach oben,
-    ein nach links gewischtes nach unten.
-    TODO Phase 8: Bewertungen einbeziehen (TASTY höher, TOO_COMPLEX einfachere bevorzugen, BORING mehr Abwechslung).
+    ein nach links gewischtes nach unten. Bewertungen nach dem Kochen kommen in services/ratings.py dazu.
     """
     return swipe_priority(
         recipe,

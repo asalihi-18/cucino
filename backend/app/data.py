@@ -6,6 +6,7 @@ Der Client ist der Client der angemeldeten Person (RLS gilt), siehe auth.get_use
 from fastapi import HTTPException
 from supabase import Client
 
+from app.services.ratings import latest_ratings
 from app.services.swipe import recipe_facts
 
 RECIPE_SELECT = (
@@ -58,9 +59,11 @@ def load_pantry(client: Client, user_id: str) -> dict[int, float]:
     return {r["ingredient_id"]: float(r["amount"]) for r in rows}
 
 
-def load_selections(client: Client, user_id: str) -> tuple[set[int], set[int]]:
-    """(gerade ausgewählte Rezepte, Rezepte mit Bewertung "Nicht nochmal")"""
-    rows = client.table("recipe_selection").select("recipe_id,status,rating").eq("user_id", user_id).execute().data
+def load_selections(client: Client, user_id: str) -> tuple[set[int], dict[int, str]]:
+    """(gerade ausgewählte Rezepte, {recipe_id: neueste Bewertung nach dem Kochen})"""
+    rows = (
+        client.table("recipe_selection").select("recipe_id,status,rating,cooked_at")
+        .eq("user_id", user_id).execute().data
+    )
     selected = {r["recipe_id"] for r in rows if r["status"] == "SELECTED"}
-    never_again = {r["recipe_id"] for r in rows if r["rating"] == "NEVER_AGAIN"}
-    return selected, never_again
+    return selected, latest_ratings(rows)

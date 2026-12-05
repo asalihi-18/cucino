@@ -24,14 +24,14 @@ def suggestions(client: Client = Depends(get_user_client), user_id: str = Depend
 
     Zuerst sofort kochbare bzw. die mit den wenigsten fehlenden Zutaten, dabei zählen Swipes und Vorlieben.
     """
-    selected, never_again = load_selections(client, user_id)
+    selected, ratings = load_selections(client, user_id)
     return build_suggestions(
         load_recipes(client),
         load_profile(client, user_id),
         load_pantry(client, user_id),
         load_swipes(client, user_id),
         selected_ids=selected,
-        never_again_ids=never_again,
+        ratings=ratings,
     )
 
 

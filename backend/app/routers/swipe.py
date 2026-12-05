@@ -3,7 +3,8 @@ from pydantic import BaseModel
 from supabase import Client
 
 from app.auth import get_current_user_id, get_user_client
-from app.data import load_profile, load_recipes, load_swipes
+from app.data import load_profile, load_recipes, load_selections, load_swipes
+from app.services.ratings import blocked_ids
 from app.services.swipe import pick_cards
 
 router = APIRouter()
@@ -23,9 +24,11 @@ def next_cards(
     user_id: str = Depends(get_current_user_id),
 ):
     """Die nächsten Swipe-Karten: nur Rezepte, die zu Ernährungsweise, Allergien, "mag ich nicht" und
-    Kochzeit passen und noch nicht gewischt wurden."""
+    Kochzeit passen, noch nicht gewischt wurden und nicht "Nicht nochmal" (oder sehr ähnlich dazu) sind."""
     profile = load_profile(client, user_id)
-    cards = pick_cards(load_recipes(client), profile, load_swipes(client, user_id), count)
+    recipes = load_recipes(client)
+    _, ratings = load_selections(client, user_id)
+    cards = pick_cards(recipes, profile, load_swipes(client, user_id), count, blocked=blocked_ids(recipes, ratings))
     return [{**{k: r[k] for k in CARD_FIELDS}, "servings": profile["household_size"]} for r in cards]
 
 

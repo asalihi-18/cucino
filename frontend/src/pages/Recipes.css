@@ -41,6 +41,7 @@
   margin: 0 0 16px; padding: 14px 16px; border-radius: 18px;
   background: #dde6f4; font-size: 13px; line-height: 1.45;
 }
+.rz-thanks { margin-top: 18px; margin-bottom: 0; }
 .rz-hint p, .rz-message p { margin: 0 0 6px; }
 .rz-error { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #f6dcd8; color: #8c1d18; font-size: 13px; }
 .rz-link {

@@ -40,9 +40,10 @@ function StatusPill({ item }) {
 }
 
 // Rezeptdetail (Feature 6): Foto, Kochzeit, Schwierigkeit, Portionen, Zutaten für die Haushaltsgröße
-// mit Status je Zutat (Bedarf und Vorrat), Zubereitung in nummerierten Schritten, "Einkaufsliste ansehen".
+// mit Status je Zutat (Bedarf und Vorrat), Zubereitung in nummerierten Schritten, "Einkaufsliste ansehen"
+// und "Gericht gekocht".
 // Daten: GET /recipes/{id}, Auswahl: POST/DELETE /shopping/selection/{id}
-// TODO Phase 8: Button "Gericht gekocht" (führt zur Bewertung)
+// "Gericht gekocht" unter der Zubereitung führt zur Bewertung (pages/Rating.jsx).
 export default function RecipeDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -151,6 +152,11 @@ export default function RecipeDetail() {
           <li key={n}><span className="rd-step-no" aria-hidden="true">{n + 1}</span><p>{text}</p></li>
         ))}
       </ol>
+
+      <button type="button" className="rd-cooked"
+        onClick={() => navigate(`/recipes/${r.id}/cooked`, { state: { title: r.title } })}>
+        <Check /> Gericht gekocht
+      </button>
 
       <div className="rd-cta-wrap">
         <button type="button" className="rd-cta" onClick={() => navigate('/shopping')}>

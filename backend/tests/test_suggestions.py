@@ -68,10 +68,10 @@ def test_unpassende_und_nicht_nochmal_fehlen():
         _recipe(1, [_ing(10, 100)]),
         _recipe(2, [_ing(10, 100)], diet="alles", allergens={3}),     # Allergie
         _recipe(3, [_ing(10, 100)], minutes=90),                       # zu lange
-        _recipe(4, [_ing(10, 100)]),                                    # "Nicht nochmal"
+        _recipe(4, [_ing(20, 100)], taste="süß"),                       # "Nicht nochmal"
     ]
     res = build_suggestions(recipes, _profile(allergen_ids={3}, max_cook_minutes=45), pantry={}, swipes={},
-                            never_again_ids={4})
+                            ratings={4: "NEVER_AGAIN"})
     assert _ids(res) == [1]
 
 
