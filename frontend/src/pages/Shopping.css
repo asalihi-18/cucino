@@ -1,0 +1,102 @@
+/* Nur für die Einkaufsseite. Farben und Schriften wie auf den anderen Seiten. */
+.sh-page {
+  --s-maroon: #4a0e14;
+  --s-blue: #a9bcdd;
+  --s-sand: #e6dcc8;
+  --s-field: #fffcf5;
+  --s-border: #e2d8c4;
+  --s-muted: #7d6d66;
+  --s-ring: #a8946b;
+
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 28px 20px 120px;   /* unten Platz für die Tab-Leiste */
+  color: var(--s-maroon);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+}
+.sh-page.has-cta { padding-bottom: 190px; }   /* zusätzlich Platz für den Button */
+.sh-page :focus-visible { outline: 3px solid var(--s-blue); outline-offset: 2px; }
+
+.sh-title {
+  margin: 0 0 6px;
+  font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 40px; line-height: 1.1;
+  letter-spacing: -0.01em; color: var(--s-maroon);
+}
+.sh-title em { font-style: italic; }
+.sh-sub { margin: 0; color: var(--s-muted); font-size: 14px; }
+.sh-loading { margin: 80px 0; text-align: center; color: var(--s-muted); }
+
+/* Ausgewählte Gerichte: waagrecht scrollbar, Antippen entfernt das Gericht */
+.sh-chips {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 18px -20px 0; padding: 2px 20px;
+}
+.sh-chips::-webkit-scrollbar { display: none; }
+.sh-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 10px;
+  height: 44px; padding: 0 14px 0 18px;
+  border: 0; border-radius: 999px; background: var(--s-blue);
+  color: var(--s-maroon); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+
+.sh-error { margin: 16px 0 0; padding: 10px 14px; border-radius: 14px; background: #f6dcd8; color: #8c1d18; font-size: 13px; }
+.sh-note { margin: 16px 0 0; padding: 10px 14px; border-radius: 14px; background: #dde6f4; font-size: 13px; }
+.sh-message, .sh-empty { margin: 24px 0; padding: 16px 18px; border-radius: 20px; background: #dde6f4; }
+.sh-message p, .sh-empty p { margin: 0 0 8px; line-height: 1.5; }
+.sh-link {
+  display: inline-block; padding: 0; border: 0; background: none;
+  color: var(--s-maroon); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
+}
+
+/* Fortschritt */
+.sh-progress-label { margin: 22px 0 8px; font-size: 13px; font-weight: 700; }
+.sh-progress { height: 8px; border-radius: 4px; background: var(--s-sand); overflow: hidden; }
+.sh-progress > div { height: 100%; background: var(--s-maroon); transition: width .25s; }
+
+/* Abteilungen und Artikel */
+.sh-section-title {
+  margin: 26px 0 10px;
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; font-size: 22px;
+  color: var(--s-maroon);
+}
+.sh-list {
+  margin: 0; padding: 0; list-style: none; overflow: hidden;
+  border: 1.5px solid var(--s-border); border-radius: 22px; background: var(--s-field);
+}
+.sh-row + .sh-row { border-top: 1px solid var(--s-border); }
+.sh-row-btn {
+  width: 100%; display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border: 0; background: transparent; text-align: left; cursor: pointer;
+  color: var(--s-maroon); font-family: inherit;
+}
+.sh-box {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 2px solid var(--s-ring); border-radius: 50%; color: #fff; transition: background .15s, border-color .15s;
+}
+.sh-row.done .sh-box { background: var(--s-maroon); border-color: var(--s-maroon); }
+.sh-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sh-name { font-size: 16px; font-weight: 700; overflow-wrap: break-word; }
+.sh-for { font-size: 13px; color: var(--s-muted); overflow-wrap: break-word; }
+.sh-amount { flex: none; font-family: Georgia, "Times New Roman", serif; font-size: 20px; white-space: nowrap; }
+.sh-row.done .sh-name { text-decoration: line-through; color: var(--s-muted); }
+.sh-row.done .sh-amount { color: var(--s-muted); }
+
+/* "Gekauftes in den Vorrat legen" schwebt über der Tab-Leiste */
+.sh-cta-wrap {
+  position: fixed; z-index: 19; left: 50%; transform: translateX(-50%);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 72px);
+  width: min(100% - 28px, 480px);
+}
+.sh-cta {
+  width: 100%; height: 58px; padding: 0 9px 0 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0; border-radius: 999px; background: var(--s-maroon); color: #fff;
+  font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(74, 14, 20, 0.25);
+}
+.sh-cta:disabled { opacity: 0.55; cursor: not-allowed; }
+.sh-cta-circle {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--s-blue); color: var(--s-maroon);
+}
