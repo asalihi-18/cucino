@@ -3,6 +3,7 @@ from supabase import Client
 
 from app.auth import get_anon_client, get_current_user_id, get_user_client
 from app.data import load_pantry, load_profile, load_recipe, load_recipes, load_selections, load_swipes
+from app.services.library import build_library
 from app.services.recipe_detail import build_detail
 from app.services.suggestions import build_suggestions
 
@@ -13,8 +14,24 @@ CARD_FIELDS = "id,title,photo_url,cook_minutes,difficulty,diet_type,is_halal,tas
 
 @router.get("")
 def list_recipes():
-    """Alle Rezepte (Karten-Daten). TODO Phase 9: Bibliothek mit Filter nach Profil (siehe services/filtering.py)."""
+    """Alle Rezepte ohne Bezug zum Profil (Karten-Daten). Für die App siehe /recipes/library."""
     return get_anon_client().table("recipe").select(CARD_FIELDS).order("id").execute().data
+
+
+# Muss vor "/{recipe_id}" stehen, sonst hält FastAPI "library" für eine Rezept-ID.
+@router.get("/library")
+def library(client: Client = Depends(get_user_client), user_id: str = Depends(get_current_user_id)):
+    """Bibliothek: alle Rezepte, die zu Ernährungsweise und Allergien passen, mit Mengenabgleich,
+    "Gefällt mir" (rechts gewischt) und "bereits gekocht" für die Filter."""
+    selected, ratings = load_selections(client, user_id)
+    return build_library(
+        load_recipes(client),
+        load_profile(client, user_id),
+        load_pantry(client, user_id),
+        load_swipes(client, user_id),
+        selected_ids=selected,
+        ratings=ratings,
+    )
 
 
 # Muss vor "/{recipe_id}" stehen, sonst hält FastAPI "suggestions" für eine Rezept-ID.

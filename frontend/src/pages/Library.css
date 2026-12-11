@@ -1,0 +1,114 @@
+/* Nur für die Bibliothek. Aufbau wie Vorrat (Suche, Chips) und Rezepte-Seite (Rezeptkarten). */
+.lb-page {
+  --l-maroon: #4a0e14;
+  --l-blue: #9db0d8;
+  --l-sand: #e6dcc8;
+  --l-field: #fffcf5;
+  --l-border: #e2d8c4;
+  --l-dark: #2a1617;
+  --l-muted: #7d6d66;
+
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 18px 20px 110px;     /* unten Platz für die Tab-Leiste */
+  color: var(--l-maroon);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+}
+.lb-page.has-cta { padding-bottom: 190px; }  /* zusätzlich Platz für "Einkaufsliste ansehen" */
+.lb-page :focus-visible { outline: 3px solid var(--l-blue); outline-offset: 2px; }
+
+.lb-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 0 10px -6px; padding: 8px 8px 8px 2px; border: 0; background: none;
+  color: var(--l-dark); font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+}
+.lb-title {
+  margin: 0 0 6px;
+  font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 40px; line-height: 1.1;
+  letter-spacing: -0.01em; color: var(--l-maroon);
+}
+.lb-title em { font-style: italic; }
+.lb-sub { margin: 0; color: var(--l-muted); }
+.lb-loading { margin: 80px 0; text-align: center; color: var(--l-muted); }
+.lb-message { margin: 20px 0; padding: 14px 16px; border-radius: 18px; background: #dde6f4; }
+.lb-message p { margin: 0 0 6px; }
+.lb-error { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: #f6dcd8; color: #8c1d18; font-size: 13px; }
+.lb-link {
+  padding: 0; border: 0; background: none; color: var(--l-maroon);
+  font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer;
+}
+
+/* Suche */
+.lb-search {
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0 12px; padding: 0 18px; height: 50px;
+  border: 1.5px solid var(--l-border); border-radius: 999px; background: var(--l-field);
+  color: var(--l-muted);
+}
+.lb-search input {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none;
+  color: var(--l-maroon); font-family: inherit; font-size: 15px;
+}
+.lb-search input::placeholder { color: #a59a92; }
+.lb-search:focus-within { border-color: var(--l-blue); }
+
+/* Schnellfilter: waagrecht scrollbar */
+.lb-chips {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -20px 12px; padding: 2px 20px;
+}
+.lb-chips::-webkit-scrollbar { display: none; }
+.lb-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  height: 42px; padding: 0 16px;
+  border: 1.5px solid var(--l-border); border-radius: 999px; background: var(--l-field);
+  color: var(--l-maroon); font-family: inherit; font-size: 15px; cursor: pointer; white-space: nowrap;
+}
+.lb-chip.active { background: var(--l-maroon); border-color: var(--l-maroon); color: #fff; }
+.lb-chip-count {
+  min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center;
+  border-radius: 999px; background: var(--l-blue); color: var(--l-maroon); font-size: 12px; font-weight: 700;
+}
+
+/* Aufklappbare Filter */
+.lb-panel {
+  margin: 0 0 14px; padding: 14px 16px 16px;
+  border: 1.5px solid var(--l-border); border-radius: 24px; background: var(--l-field);
+}
+.lb-panel-title {
+  margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 17px;
+}
+.lb-panel-title:not(:first-child) { margin-top: 14px; }
+.lb-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.lb-option {
+  height: 38px; padding: 0 14px;
+  border: 1.5px solid var(--l-border); border-radius: 999px; background: #fff;
+  color: var(--l-maroon); font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.lb-option.active { background: var(--l-maroon); border-color: var(--l-maroon); color: #fff; }
+
+.lb-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 2px 12px; }
+.lb-result p { margin: 0; color: var(--l-muted); }
+
+.lb-empty { margin: 8px 0 20px; padding: 22px 20px; border-radius: 24px; background: var(--l-field); text-align: center; }
+.lb-empty h2 { margin: 0 0 6px; font-family: Georgia, serif; font-weight: 400; font-style: italic; font-size: 20px; color: var(--l-maroon); }
+.lb-empty p { margin: 0 0 10px; color: var(--l-muted); line-height: 1.45; }
+
+/* "Einkaufsliste ansehen" schwebt über der Tab-Leiste */
+.lb-cta-wrap {
+  position: fixed; z-index: 19; left: 50%; transform: translateX(-50%);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 72px);
+  width: min(100% - 28px, 480px);
+}
+.lb-cta {
+  width: 100%; height: 58px; padding: 0 9px 0 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0; border-radius: 999px; background: var(--l-maroon); color: #fff;
+  font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(74, 14, 20, 0.25);
+}
+.lb-cta-count {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--l-blue); color: var(--l-maroon); font-size: 17px;
+}

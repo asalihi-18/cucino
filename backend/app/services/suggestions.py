@@ -42,13 +42,7 @@ def build_suggestions(
             continue
         if (r["id"] in blocked or swipes.get(r["id"]) is False) and r["id"] not in selected_ids:
             continue
-        match = match_recipe(
-            r["ingredients"],
-            pantry,
-            base_servings=r["base_servings"],
-            household_size=profile["household_size"],
-            staples_always_available=profile["staples_always_available"],
-        )
+        match = match_for(r, profile, pantry)
         pref = score_recipe(
             r,
             liked_ingredient_ids=profile["liked_ids"],
@@ -65,24 +59,36 @@ def build_suggestions(
 
     return {
         "pantry_empty": pantry_empty,
-        "recipes": [
-            {
-                "id": r["id"],
-                "title": r["title"],
-                "photo_url": r["photo_url"],
-                "cook_minutes": r["cook_minutes"],
-                "difficulty": r["difficulty"],
-                "taste": r["taste"],
-                "servings": profile["household_size"],
-                "total": m.total,
-                "sufficient": m.sufficient,
-                "partial": sum(1 for i in m.items if i.status == PARTIAL),
-                "missing": sum(1 for i in m.items if i.status == MISSING),
-                "missing_count": m.missing_count,   # teilweise + fehlt = "2 Zutaten fehlen"
-                "cookable": m.cookable,
-                "selected": r["id"] in selected_ids,
-            }
-            for r, m, _ in rows
-        ],
+        "recipes": [card(r, m, profile, selected_ids) for r, m, _ in rows],
     }
 
+
+def match_for(recipe: dict, profile: dict, pantry: dict[int, float]):
+    """Mengenabgleich eines Rezepts für die Haushaltsgröße (services/matching.py)."""
+    return match_recipe(
+        recipe["ingredients"],
+        pantry,
+        base_servings=recipe["base_servings"],
+        household_size=profile["household_size"],
+        staples_always_available=profile["staples_always_available"],
+    )
+
+
+def card(recipe: dict, match, profile: dict, selected_ids: set[int]) -> dict:
+    """Daten einer Rezeptkarte (components/RecipeCard.jsx), gleich für Rezepte-Seite und Bibliothek."""
+    return {
+        "id": recipe["id"],
+        "title": recipe["title"],
+        "photo_url": recipe["photo_url"],
+        "cook_minutes": recipe["cook_minutes"],
+        "difficulty": recipe["difficulty"],
+        "taste": recipe["taste"],
+        "servings": profile["household_size"],
+        "total": match.total,
+        "sufficient": match.sufficient,
+        "partial": sum(1 for i in match.items if i.status == PARTIAL),
+        "missing": sum(1 for i in match.items if i.status == MISSING),
+        "missing_count": match.missing_count,   # teilweise + fehlt = "2 Zutaten fehlen"
+        "cookable": match.cookable,
+        "selected": recipe["id"] in selected_ids,
+    }
