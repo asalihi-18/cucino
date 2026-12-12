@@ -261,6 +261,8 @@ export default function Profile() {
           <ul className="pf-links">
             <li><Link to="/swipe">Rezepte entdecken (Swipe)</Link></li>
             <li><Link to="/library">Bibliothek mit allen Rezepten</Link></li>
+            <li><Link to="/library?filter=liked">Rezepte, die dir gefallen</Link></li>
+            <li><Link to="/library?filter=cooked">Gekochte und bewertete Rezepte</Link></li>
           </ul>
         </section>
 

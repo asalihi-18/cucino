@@ -28,7 +28,8 @@ function SupplyDots({ sufficient, partial, missing }) {
 
 // Rezeptkarte für die Startseite (Feature 5): Foto, Name, Kochzeit, Schwierigkeit, Portionen,
 // Hinweis "Sofort kochbar" / "2 Zutaten fehlen", "4 von 6 Zutaten ausreichend" und Button "Auswählen".
-export default function RecipeCard({ recipe: r, onToggleSelect }) {
+// tags (optional): zusätzliche Markierungen unter den Infos, z. B. "Gefällt mir" in der Bibliothek
+export default function RecipeCard({ recipe: r, onToggleSelect, tags = null }) {
   const missingText = r.missing_count === 1 ? '1 Zutat fehlt' : `${r.missing_count} Zutaten fehlen`
   return (
     <article className={`rc-card${r.selected ? ' selected' : ''}`}>
@@ -46,6 +47,7 @@ export default function RecipeCard({ recipe: r, onToggleSelect }) {
           <p className="rc-meta">
             {r.cook_minutes} min · {r.difficulty} · {r.servings} {r.servings === 1 ? 'Portion' : 'Portionen'}
           </p>
+          {tags}
         </div>
       </Link>
 

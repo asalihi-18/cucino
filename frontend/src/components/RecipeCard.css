@@ -46,6 +46,15 @@
 .rc-meta { margin: 0; font-size: 13px; color: var(--rc-muted); }
 .rc-card.selected .rc-meta { color: #e6d6d3; }
 
+/* Markierungen aus der Bibliothek ("Gefällt mir", "Gekocht · Hat geschmeckt") */
+.rc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rc-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; background: #efe7da;
+  color: var(--rc-maroon); font-size: 12px; font-weight: 600;
+}
+.rc-card.selected .rc-tag { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
 /* Hinweis "Sofort kochbar" / "2 Zutaten fehlen" liegt oben links auf dem Foto */
 .rc-status {
   position: absolute; top: 12px; left: 12px; z-index: 1;

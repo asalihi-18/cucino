@@ -24,7 +24,7 @@ export default function TabBar() {
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
       {tabs.map((t) => (
-        <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive || (t.to === '/' && pathname.startsWith('/recipes/')) ? 'active' : '')}>
+        <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive || (t.to === '/' && pathname.startsWith('/recipes/')) || (t.to === '/profile' && pathname === '/library') ? 'active' : '')}>
           {t.icon}
           <span>{t.label}</span>
         </NavLink>
