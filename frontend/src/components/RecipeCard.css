@@ -53,6 +53,8 @@
   padding: 4px 10px; border-radius: 999px; background: #efe7da;
   color: var(--rc-maroon); font-size: 12px; font-weight: 600;
 }
+.rc-tag svg { flex: none; }
+.rc-tag-rescue { background: var(--rc-blue-light); font-size: 13px; }
 .rc-card.selected .rc-tag { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
 /* Hinweis "Sofort kochbar" / "2 Zutaten fehlen" liegt oben links auf dem Foto */

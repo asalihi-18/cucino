@@ -17,11 +17,18 @@ const PlusIcon = () => (
   </svg>
 )
 
+const ClockIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
+  </svg>
+)
+
 const normalize = (s) => s.toLocaleLowerCase('de-DE').trim()
 
 // Vorrat (Feature 4): Lebensmittel nach Kategorien, Suche, Menge per Plus/Minus, Schalter "Grundzutaten immer da".
 // Keine Text- oder Spracheingabe für Mengen. Menge 0 entfernt das Lebensmittel.
-// Daten: GET /pantry, speichern: PUT /pantry/{id} und PUT /pantry/staples
+// Die Uhr bei vorhandenen Lebensmitteln markiert "Bald verbrauchen": Rezepte damit rutschen auf der Startseite nach oben.
+// Daten: GET /pantry, speichern: PUT /pantry/{id}, PUT /pantry/{id}/use-soon und PUT /pantry/staples
 export default function Pantry() {
   const navigate = useNavigate()
   const [data, setData] = useState(null) // { staples_always_available, categories: [{ name, items }] }
@@ -31,6 +38,7 @@ export default function Pantry() {
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
   const pending = useRef({}) // noch nicht gespeicherte Mengen: { ingredientId: { timer, save } }
+  const queue = useRef({}) // laufende Speicherungen je Lebensmittel, damit sie nacheinander ankommen: { ingredientId: Promise }
   const latest = useRef({}) // aktuelle Menge je Lebensmittel, damit schnelle Klicks hintereinander alle zählen
 
   function load() {
@@ -52,39 +60,60 @@ export default function Pantry() {
   }, [])
 
   function flushAll() {
-    const saves = Object.values(pending.current).map(({ timer, save }) => {
-      clearTimeout(timer)
-      return save()
-    })
-    pending.current = {}
-    return Promise.allSettled(saves)
+    Object.keys(pending.current).forEach(flush)
+    return Promise.allSettled(Object.values(queue.current))
+  }
+
+  // Wartende Menge eines Lebensmittels sofort speichern
+  function flush(id) {
+    const waiting = pending.current[id]
+    if (!waiting) return
+    clearTimeout(waiting.timer)
+    delete pending.current[id]
+    waiting.save()
+  }
+
+  function enqueue(id, path, body) {
+    queue.current[id] = (queue.current[id] ?? Promise.resolve())
+      .then(() => api(path, { method: 'PUT', body: JSON.stringify(body) }))
+      .catch(() => {
+        setSaveError('Eine Änderung konnte nicht gespeichert werden. Der gespeicherte Stand wurde neu geladen.')
+        load()
+      })
+  }
+
+  function updateItem(id, changes) {
+    setData((d) => ({
+      ...d,
+      categories: d.categories.map((c) => ({
+        ...c,
+        items: c.items.map((i) => (i.id === id ? { ...i, ...changes } : i)),
+      })),
+    }))
   }
 
   // compute bekommt die aktuelle Menge und gibt die neue zurück (z. B. increase)
   function changeAmount(item, compute) {
     const amount = compute(latest.current[item.id] ?? item.amount, item.unit)
     latest.current[item.id] = amount
-    setData((d) => ({
-      ...d,
-      categories: d.categories.map((c) => ({
-        ...c,
-        items: c.items.map((i) => (i.id === item.id ? { ...i, amount } : i)),
-      })),
-    }))
+    // Aufgebraucht: Das Backend entfernt den Eintrag und damit auch die Markierung
+    updateItem(item.id, amount === 0 ? { amount, use_soon: false } : { amount })
     setSaveError('')
-    const save = () =>
-      api(`/pantry/${item.id}`, { method: 'PUT', body: JSON.stringify({ amount }) }).catch(() => {
-        setSaveError('Eine Änderung konnte nicht gespeichert werden. Der gespeicherte Stand wurde neu geladen.')
-        load()
-      })
     clearTimeout(pending.current[item.id]?.timer)
     pending.current[item.id] = {
-      save,
-      timer: setTimeout(() => {
-        delete pending.current[item.id]
-        save()
-      }, SAVE_DELAY),
+      save: () => enqueue(item.id, `/pantry/${item.id}`, { amount }),
+      timer: setTimeout(() => flush(item.id), SAVE_DELAY),
     }
+    // Entfernen sofort speichern, damit beim schnellen Wieder-Hinzufügen keine alte Markierung übrig bleibt
+    if (amount === 0) flush(item.id)
+  }
+
+  function toggleUseSoon(item) {
+    const enabled = !item.use_soon
+    updateItem(item.id, { use_soon: enabled })
+    setSaveError('')
+    flush(item.id) // das Lebensmittel muss gespeichert sein, bevor es markiert werden kann
+    enqueue(item.id, `/pantry/${item.id}/use-soon`, { enabled })
   }
 
   async function toggleStaples() {
@@ -120,6 +149,7 @@ export default function Pantry() {
   const allItems = categories.flatMap((c) => c.items)
   const staples = data.categories.flatMap((c) => c.items).filter((i) => i.is_staple)
   const selectedCount = allItems.filter((i) => i.amount > 0).length
+  const useSoonCount = allItems.filter((i) => i.use_soon).length
 
   const q = normalize(query)
   const shown = q
@@ -130,7 +160,7 @@ export default function Pantry() {
   return (
     <div className="pt-page">
       <h1 className="pt-title">Dein <em>Vorrat</em></h1>
-      <p className="pt-sub">{selectedCount === 1 ? '1 Lebensmittel ausgewählt' : `${selectedCount} Lebensmittel ausgewählt`}</p>
+      <p className="pt-sub">{selectedCount} Lebensmittel ausgewählt{useSoonCount > 0 && ` · ${useSoonCount} bald verbrauchen`}</p>
 
       <label className="pt-search">
         <SearchIcon />
@@ -162,14 +192,28 @@ export default function Pantry() {
 
       {q && shown.length === 0 && <p className="pt-empty">Nichts gefunden für „{query.trim()}“.</p>}
 
+      {selectedCount > 0 && useSoonCount === 0 && (
+        <p className="pt-hint"><ClockIcon /> Muss etwas bald weg? Tippe auf die Uhr, dann kommen passende Rezepte nach oben.</p>
+      )}
+
       <div className="pt-grid">
         {shown.map((item) => {
           const inPantry = item.amount > 0
           return (
             <div key={item.id} className={`pt-item${inPantry ? ' in' : ''}`}>
               <div className="pt-item-head">
-                <span className="pt-name">{item.name}</span>
-                <span className="pt-letter" aria-hidden="true">{item.name.charAt(0).toUpperCase()}</span>
+                <div className="pt-label">
+                  <span className="pt-name">{item.name}</span>
+                  {inPantry && item.use_soon && <span className="pt-soon">Bald verbrauchen</span>}
+                </div>
+                {inPantry ? (
+                  <button type="button" className={`pt-clock${item.use_soon ? ' on' : ''}`} aria-pressed={item.use_soon}
+                    aria-label={`${item.name} bald verbrauchen`} onClick={() => toggleUseSoon(item)}>
+                    <ClockIcon />
+                  </button>
+                ) : (
+                  <span className="pt-letter" aria-hidden="true">{item.name.charAt(0).toUpperCase()}</span>
+                )}
               </div>
               {inPantry ? (
                 <div className="pt-stepper">

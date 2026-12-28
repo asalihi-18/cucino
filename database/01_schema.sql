@@ -123,6 +123,7 @@ create table pantry_item (
   user_id       uuid not null references profiles(id) on delete cascade,
   ingredient_id int  not null references ingredient(id) on delete cascade,
   amount        numeric not null check (amount >= 0),
+  use_soon      boolean not null default false,     -- "Bald verbrauchen": Rezepte damit rutschen nach oben
   updated_at    timestamptz not null default now(),
   primary key (user_id, ingredient_id)
 );

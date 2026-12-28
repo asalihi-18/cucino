@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends
 from supabase import Client
 
 from app.auth import get_anon_client, get_current_user_id, get_user_client
-from app.data import load_pantry, load_profile, load_recipe, load_recipes, load_selections, load_swipes
+from app.data import (
+    load_pantry, load_profile, load_recipe, load_recipes, load_selections, load_swipes, load_use_soon,
+)
 from app.services.library import build_library
 from app.services.recipe_detail import build_detail
 from app.services.suggestions import build_suggestions
@@ -39,7 +41,8 @@ def library(client: Client = Depends(get_user_client), user_id: str = Depends(ge
 def suggestions(client: Client = Depends(get_user_client), user_id: str = Depends(get_current_user_id)):
     """Startseite: alle Rezepte, die zum Profil passen, mit Mengenabgleich gegen den Vorrat.
 
-    Zuerst sofort kochbare bzw. die mit den wenigsten fehlenden Zutaten, dabei zählen Swipes und Vorlieben.
+    Zuerst sofort kochbare bzw. die mit den wenigsten fehlenden Zutaten, dabei zählen Swipes,
+    Vorlieben und die Markierung "Bald verbrauchen" im Vorrat.
     """
     selected, ratings = load_selections(client, user_id)
     return build_suggestions(
@@ -49,6 +52,7 @@ def suggestions(client: Client = Depends(get_user_client), user_id: str = Depend
         load_swipes(client, user_id),
         selected_ids=selected,
         ratings=ratings,
+        use_soon=load_use_soon(client, user_id),
     )
 
 

@@ -11,6 +11,7 @@ const icon = (path, width = 2.6) => (
 const Check = () => icon(<path d="M4 12.5l5 5L20 6.5" />)
 const Plus = () => icon(<path d="M12 5v14M5 12h14" />)
 const Cross = () => icon(<path d="M6 6l12 12M18 6L6 18" />)
+const Play = () => icon(<path d="M7 5l12 7-12 7z" />)
 const Back = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -43,6 +44,7 @@ function StatusPill({ item }) {
 // mit Status je Zutat (Bedarf und Vorrat), Zubereitung in nummerierten Schritten, "Einkaufsliste ansehen"
 // und "Gericht gekocht".
 // Daten: GET /recipes/{id}, Auswahl: POST/DELETE /shopping/selection/{id}
+// "Kochen starten" öffnet den Kochmodus (pages/Cook.jsx).
 // "Gericht gekocht" unter der Zubereitung führt zur Bewertung (pages/Rating.jsx).
 export default function RecipeDetail() {
   const { id } = useParams()
@@ -147,6 +149,11 @@ export default function RecipeDetail() {
       {r.staples.length > 0 && <p className="rd-staples">Immer vorhanden: {r.staples.join(', ')}</p>}
 
       <h2 className="rd-heading">Zubereitung</h2>
+      {r.steps.length > 0 && (
+        <button type="button" className="rd-start" onClick={() => navigate(`/recipes/${r.id}/cook`)}>
+          <Play /> Kochen starten
+        </button>
+      )}
       <ol className="rd-steps">
         {r.steps.map((text, n) => (
           <li key={n}><span className="rd-step-no" aria-hidden="true">{n + 1}</span><p>{text}</p></li>

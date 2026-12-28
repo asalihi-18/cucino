@@ -15,7 +15,7 @@ RECIPE_SELECT = (
 )
 PROFILE_SELECT = (
     "diet,household_size,max_cook_minutes,staples_always_available,"
-    "user_allergen(allergen_id),user_taste(taste),user_ingredient_pref(ingredient_id,pref)"
+    "user_allergen(allergen_id),user_taste(taste),user_goal(goal),user_ingredient_pref(ingredient_id,pref)"
 )
 
 
@@ -32,6 +32,7 @@ def load_profile(client: Client, user_id: str) -> dict:
         "staples_always_available": p["staples_always_available"],
         "allergen_ids": {a["allergen_id"] for a in p["user_allergen"]},
         "tastes": {t["taste"] for t in p["user_taste"]},
+        "goals": {g["goal"] for g in p["user_goal"]},
         "liked_ids": {x["ingredient_id"] for x in prefs if x["pref"] == "LIKE"},
         "disliked_ids": {x["ingredient_id"] for x in prefs if x["pref"] == "DISLIKE"},
     }
@@ -57,6 +58,15 @@ def load_swipes(client: Client, user_id: str) -> dict[int, bool]:
 def load_pantry(client: Client, user_id: str) -> dict[int, float]:
     rows = client.table("pantry_item").select("ingredient_id,amount").eq("user_id", user_id).execute().data
     return {r["ingredient_id"]: float(r["amount"]) for r in rows}
+
+
+def load_use_soon(client: Client, user_id: str) -> set[int]:
+    """Zutaten im Vorrat, die als "Bald verbrauchen" markiert sind."""
+    rows = (
+        client.table("pantry_item").select("ingredient_id")
+        .eq("user_id", user_id).eq("use_soon", True).execute().data
+    )
+    return {r["ingredient_id"] for r in rows}
 
 
 def load_selections(client: Client, user_id: str) -> tuple[set[int], dict[int, str]]:
