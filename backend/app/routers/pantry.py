@@ -5,8 +5,8 @@ from pydantic import BaseModel, Field
 from supabase import Client
 
 from app.auth import get_current_user_id, get_user_client
-from app.data import load_pantry, load_use_soon
-from app.services.pantry import MAX_AMOUNT, group_catalog
+from app.data import load_pantry, load_profile, load_recipe, load_use_soon
+from app.services.pantry import MAX_AMOUNT, cooked_changes, group_catalog
 
 router = APIRouter()
 
@@ -83,3 +83,44 @@ def set_use_soon(
     if not res.data:
         raise HTTPException(status_code=404, detail="Lebensmittel ist nicht im Vorrat")
     return {"ingredient_id": ingredient_id, "use_soon": body.enabled}
+
+
+def _cooked_changes(client: Client, user_id: str, recipe_id: int) -> list[dict]:
+    return cooked_changes(
+        load_recipe(client, recipe_id),
+        load_profile(client, user_id),
+        load_pantry(client, user_id),
+        load_use_soon(client, user_id),
+    )
+
+
+@router.get("/cooked/{recipe_id}")
+def preview_cooked(recipe_id: int, client: Client = Depends(get_user_client), user_id: str = Depends(get_current_user_id)):
+    """Vorschau für "Vom Vorrat abziehen": welche Mengen sich ändern würden. Verändert nichts."""
+    return {"changes": _cooked_changes(client, user_id, recipe_id)}
+
+
+@router.post("/cooked/{recipe_id}")
+def subtract_cooked(recipe_id: int, client: Client = Depends(get_user_client), user_id: str = Depends(get_current_user_id)):
+    """Button "Vom Vorrat abziehen" nach dem Kochen: verbrauchte Mengen abziehen, Aufgebrauchtes entfernen.
+
+    Passiert nur auf Knopfdruck, nie automatisch. War das Gericht ausgewählt, endet die Auswahl: Sonst stünden die
+    gerade verbrauchten Zutaten sofort wieder auf der Einkaufsliste. Zum Rückgängigmachen enthält die Antwort die
+    alten Mengen und ob das Gericht ausgewählt war.
+    """
+    changes = _cooked_changes(client, user_id, recipe_id)
+    left = [c for c in changes if c["after"] > 0]
+    used_up = [c["id"] for c in changes if c["after"] == 0]
+    if left:
+        now = datetime.now(timezone.utc).isoformat()
+        client.table("pantry_item").upsert(
+            [{"user_id": user_id, "ingredient_id": c["id"], "amount": c["after"], "updated_at": now} for c in left],
+            on_conflict="user_id,ingredient_id",
+        ).execute()
+    if used_up:
+        client.table("pantry_item").delete().eq("user_id", user_id).in_("ingredient_id", used_up).execute()
+    deselected = (
+        client.table("recipe_selection").delete()
+        .eq("user_id", user_id).eq("recipe_id", recipe_id).eq("status", "SELECTED").execute().data
+    )
+    return {"changes": changes, "was_selected": bool(deselected)}

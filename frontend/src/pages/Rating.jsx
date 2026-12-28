@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/backend.js'
+import PantryUpdate from '../components/PantryUpdate.jsx'
 import './Rating.css'
 
 const icon = (path, size = 22, width = 2) => (
@@ -30,7 +31,8 @@ const OPTIONS = [
 ]
 
 // Bewertung nach dem Kochen (Feature 8), erreichbar über "Gericht gekocht" im Rezeptdetail.
-// Speichern: POST /ratings. Der Vorrat wird dabei nicht verändert, dafür gibt es den Link "Zum Vorrat".
+// Speichern: POST /ratings. Der Vorrat ändert sich dabei nicht automatisch, sondern nur über den Button
+// "Vom Vorrat abziehen" (components/PantryUpdate.jsx) oder von Hand über "Zum Vorrat".
 export default function Rating() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -105,13 +107,11 @@ export default function Rating() {
       )}
       {error && <p className="fb-error" role="alert">{error}</p>}
 
-      <section className="fb-pantry">
-        <h2>Dein Vorrat</h2>
-        <p>Die Mengen im Vorrat bleiben unverändert. Passe sie bei Bedarf selbst an.</p>
-        <button type="button" className="fb-pantry-link" onClick={toPantry} disabled={saving}>
+      <PantryUpdate recipeId={id}>
+        <button type="button" className="fb-pantry-plain" onClick={toPantry} disabled={saving}>
           Zum Vorrat <Arrow />
         </button>
-      </section>
+      </PantryUpdate>
 
       <div className="fb-cta-wrap">
         <button type="button" className="fb-cta" disabled={!rating || saving}
