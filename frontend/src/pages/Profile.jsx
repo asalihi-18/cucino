@@ -243,6 +243,7 @@ export default function Profile() {
                   <Chip key={g.value} label={g.label} selected={answers.goals.includes(g.value)} onClick={() => toggleIn('goals', g.value)} />
                 ))}
               </div>
+              <p className="ob-hint">Rezepte, die zu deinen Zielen passen, stehen weiter oben.</p>
             </section>
 
             <div className="pf-save">

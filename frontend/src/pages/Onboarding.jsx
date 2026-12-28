@@ -222,6 +222,7 @@ export default function Onboarding() {
                       onClick={() => toggleIn('goals', g.value)} />
                   ))}
                 </div>
+                <p className="ob-hint">Rezepte, die zu deinen Zielen passen, stehen weiter oben.</p>
               </section>
             </>
           )}

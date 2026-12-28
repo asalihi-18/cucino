@@ -39,7 +39,8 @@ function SupplyDots({ sufficient, partial, missing }) {
 
 // Rezeptkarte für die Startseite (Feature 5): Foto, Name, Kochzeit, Schwierigkeit, Portionen,
 // Hinweis "Sofort kochbar" / "2 Zutaten fehlen", "4 von 6 Zutaten ausreichend" und Button "Auswählen".
-// Verbraucht das Rezept im Vorrat markierte Zutaten ("Bald verbrauchen"), steht das unter den Infos (r.rescues).
+// Verbraucht das Rezept im Vorrat markierte Zutaten ("Bald verbrauchen"), steht das unter den Infos (r.rescues),
+// ebenso "Günstig" und "Ausgewogen", wenn das Rezept zu einem persönlichen Ziel passt (r.goal_labels).
 // tags (optional): zusätzliche Markierungen unter den Infos, z. B. "Gefällt mir" in der Bibliothek
 export default function RecipeCard({ recipe: r, onToggleSelect, tags = null }) {
   const missingText = r.missing_count === 1 ? '1 Zutat fehlt' : `${r.missing_count} Zutaten fehlen`
@@ -59,8 +60,11 @@ export default function RecipeCard({ recipe: r, onToggleSelect, tags = null }) {
           <p className="rc-meta">
             {r.cook_minutes} min · {r.difficulty} · {r.servings} {r.servings === 1 ? 'Portion' : 'Portionen'}
           </p>
-          {r.rescues?.length > 0 && (
-            <div className="rc-tags"><span className="rc-tag rc-tag-rescue"><Clock /> {rescueText(r.rescues)}</span></div>
+          {(r.rescues?.length > 0 || r.goal_labels?.length > 0) && (
+            <div className="rc-tags">
+              {r.rescues?.length > 0 && <span className="rc-tag rc-tag-rescue"><Clock /> {rescueText(r.rescues)}</span>}
+              {r.goal_labels?.map((label) => <span key={label} className="rc-tag">{label}</span>)}
+            </div>
           )}
           {tags}
         </div>

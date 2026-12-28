@@ -73,8 +73,9 @@ input.field { width: 100%; padding: 14px 16px; border: 1px solid var(--beige-dun
 .tabbar a:hover:not(.active) { background: rgba(255, 255, 255, 0.08); }
 .tabbar a.active { background: var(--blau); color: var(--bordeaux); font-weight: 600; }
 .tabbar a:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
-@media (max-width: 380px) {
-  .tabbar a { flex-direction: column; gap: 2px; font-size: 11px; min-height: 52px; }
+/* Auf Handys steht der Name unter dem Symbol, nebeneinander ist für vier Reiter zu wenig Platz */
+@media (max-width: 460px) {
+  .tabbar a { flex-direction: column; gap: 2px; padding: 0 4px; font-size: 12px; min-height: 52px; }
 }
 
 .card { background: var(--weiss); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }

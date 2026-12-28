@@ -7,14 +7,13 @@ Mit dem persönlichen Ziel "weniger wegwerfen" zählt sie doppelt. Bei Gleichsta
 Ist der Vorrat noch leer, sagt der Mengenabgleich nichts aus, dann entscheiden nur die Vorlieben.
 Links gewischte Rezepte erscheinen hier nicht (ähnliche rutschen über scoring.py nach unten),
 ebenso "Nicht nochmal" und sehr ähnliche (services/ratings.py). In der Bibliothek bleiben sie auffindbar.
-Bewertungen nach dem Kochen verschieben die Reihenfolge (services/ratings.py).
+Bewertungen nach dem Kochen (services/ratings.py) und persönliche Ziele (services/goals.py) verschieben die Reihenfolge.
 """
+from app.services.goals import LESS_WASTE, goal_bonus, goal_labels
 from app.services.matching import MISSING, PARTIAL, match_recipe
 from app.services.ratings import BORING, TASTY, TOO_COMPLEX, blocked_ids, rating_bonus
 from app.services.scoring import score_recipe
 from app.services.swipe import fits_profile
-
-LESS_WASTE = "weniger wegwerfen"  # Ziel aus dem Fragebogen (goal_type)
 
 
 def build_suggestions(
@@ -37,7 +36,8 @@ def build_suggestions(
     boring = [by_id[i] for i, v in ratings.items() if v == BORING and i in by_id]
     prefer_easy = TOO_COMPLEX in ratings.values()
     blocked = blocked_ids(recipes, ratings)
-    use_soon_weight = 2 if LESS_WASTE in profile.get("goals", ()) else 1
+    goals = profile.get("goals", set())
+    use_soon_weight = 2 if LESS_WASTE in goals else 1
     pantry_empty = not any(v > 0 for v in pantry.values())
 
     rows = []
@@ -55,7 +55,7 @@ def build_suggestions(
             tastes=profile["tastes"],
             liked_recipes=liked,
             disliked_recipes=disliked,
-        ) + rating_bonus(r, tasty=tasty, boring=boring, prefer_easy=prefer_easy)
+        ) + rating_bonus(r, tasty=tasty, boring=boring, prefer_easy=prefer_easy) + goal_bonus(r, goals)
         rows.append((r, match, pref, rescued_items(r, match, profile, use_soon)))
 
     if pantry_empty:
@@ -65,7 +65,10 @@ def build_suggestions(
 
     return {
         "pantry_empty": pantry_empty,
-        "recipes": [{**card(r, m, profile, selected_ids), "rescues": rescued} for r, m, _, rescued in rows],
+        "recipes": [
+            {**card(r, m, profile, selected_ids), "rescues": rescued, "goal_labels": goal_labels(r, goals)}
+            for r, m, _, rescued in rows
+        ],
     }
 
 
