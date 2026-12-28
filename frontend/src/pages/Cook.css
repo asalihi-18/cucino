@@ -1,0 +1,106 @@
+/* Nur für den Kochmodus. Große Schrift und große Tasten, damit man es beim Kochen aus der Entfernung lesen
+   und mit nassen Fingern bedienen kann. Farben und Schriften wie auf den anderen Seiten. */
+.ck-page {
+  --c-maroon: #4a0e14;
+  --c-blue: #9db0d8;
+  --c-blue-light: #d3ddef;
+  --c-field: #fffcf5;
+  --c-border: #e2d8c4;
+  --c-dark: #2a1617;
+  --c-muted: #7d6d66;
+
+  max-width: 460px; min-height: 100vh; min-height: 100dvh;
+  margin: 0 auto;
+  padding: 14px 20px calc(120px + env(safe-area-inset-bottom));   /* unten Platz für Zurück/Weiter */
+  color: var(--c-dark);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+}
+.ck-page :focus-visible { outline: 3px solid var(--c-blue); outline-offset: 2px; }
+.ck-page button { font-family: inherit; cursor: pointer; }
+
+.ck-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; }
+.ck-close {
+  position: absolute; left: -10px; top: 0; width: 48px; height: 48px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; color: var(--c-dark);
+}
+.ck-count { margin: 0; font-size: 16px; font-weight: 700; }
+.ck-progress { display: flex; gap: 6px; margin: 8px 0 20px; }
+.ck-progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--c-border); transition: background .2s; }
+.ck-progress span.on { background: var(--c-maroon); }
+
+.ck-title { margin: 0 0 14px; font-size: 18px; font-style: italic; font-weight: 400; color: var(--c-muted); }
+.ck-step {
+  margin: 0 0 26px;
+  font-family: Georgia, "Times New Roman", serif; font-size: 30px; line-height: 1.3; letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+.ck-step:focus { outline: none; }
+
+.ck-loading { margin: 80px 0; text-align: center; color: var(--c-muted); }
+.ck-message { margin: 20px 0; padding: 14px 16px; border-radius: 18px; background: #dde6f4; }
+.ck-message p { margin: 0 0 6px; }
+.ck-link { padding: 0; border: 0; background: none; color: var(--c-maroon); font-size: inherit; font-weight: 600; text-decoration: underline; }
+.ck-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Timer im aktuellen Schritt */
+.ck-timer { margin-bottom: 14px; }
+.ck-timer > p:not(.ck-time) { margin: 8px 4px 0; font-size: 14px; line-height: 1.4; color: var(--c-muted); }
+.ck-timer-start {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 58px;
+  border: 0; border-radius: 999px; background: var(--c-blue); color: var(--c-maroon); font-size: 17px; font-weight: 700;
+}
+.ck-timer.active { padding: 18px; border-radius: 28px; background: var(--c-blue-light); text-align: center; }
+.ck-timer.done { background: var(--c-maroon); color: #fff; }
+.ck-time {
+  margin: 0 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: 60px; line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.ck-timer.done .ck-time { font-size: 36px; font-style: italic; }
+.ck-timer-actions { display: flex; gap: 10px; }
+.ck-timer-actions button {
+  flex: 1; height: 48px; border: 0; border-radius: 999px; background: var(--c-field); color: var(--c-maroon);
+  font-size: 15px; font-weight: 600;
+}
+
+/* Timer aus anderen Schritten */
+.ck-other {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 18px;
+  border: 0; border-radius: 999px; background: var(--c-blue-light); color: var(--c-maroon); font-size: 15px;
+}
+.ck-other strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ck-other.done { background: var(--c-maroon); color: #fff; }
+
+/* Zutaten zum Aufklappen */
+.ck-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px;
+  border: 0; background: none; color: var(--c-maroon); font-size: 16px; font-weight: 600;
+}
+.ck-toggle svg { transition: transform .2s; }
+.ck-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ck-ingredients { padding: 6px 18px; border: 1.5px solid var(--c-border); border-radius: 24px; background: var(--c-field); }
+.ck-ingredients ul { margin: 0; padding: 0; list-style: none; }
+.ck-ingredients li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; font-size: 16px; }
+.ck-ingredients li + li { border-top: 1.5px solid #efe8da; }
+.ck-ingredients li strong { white-space: nowrap; }
+.ck-ingredients > p { margin: 0; padding: 10px 0; border-top: 1.5px solid #efe8da; color: var(--c-muted); }
+
+/* Zurück / Weiter fest am unteren Rand (im Kochmodus gibt es keine Tab-Leiste) */
+.ck-nav {
+  position: fixed; z-index: 19; left: 50%; bottom: 0; transform: translateX(-50%);
+  display: flex; gap: 10px; width: min(100%, 460px);
+  padding: 22px 20px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--beige) 75%, transparent);
+}
+.ck-nav button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 62px;
+  border-radius: 999px; font-size: 17px; font-weight: 700;
+}
+.ck-back { flex: 1; border: 1.5px solid var(--c-maroon); background: var(--beige); color: var(--c-maroon); }
+.ck-back:disabled { opacity: .35; cursor: default; }
+.ck-next { flex: 2; border: 0; background: var(--c-maroon); color: #fff; }
+.ck-nav button:not(:disabled):active { transform: scale(.98); }
+
+@media (max-width: 370px) {
+  .ck-step { font-size: 26px; }
+}

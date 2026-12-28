@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from supabase import Client
 
 from app.auth import get_current_user_id, get_user_client
-from app.data import load_pantry
+from app.data import load_pantry, load_use_soon
 from app.services.pantry import MAX_AMOUNT, group_catalog
 
 router = APIRouter()
@@ -16,6 +16,10 @@ class AmountIn(BaseModel):
 
 
 class StaplesIn(BaseModel):
+    enabled: bool
+
+
+class UseSoonIn(BaseModel):
     enabled: bool
 
 
@@ -30,7 +34,9 @@ def get_pantry(client: Client = Depends(get_user_client), user_id: str = Depends
     ingredients = client.table("ingredient").select("id,name,unit,is_staple,category_id").execute().data
     return {
         "staples_always_available": profile[0]["staples_always_available"],
-        "categories": group_catalog(categories, ingredients, load_pantry(client, user_id)),
+        "categories": group_catalog(
+            categories, ingredients, load_pantry(client, user_id), load_use_soon(client, user_id)
+        ),
     }
 
 
@@ -49,7 +55,8 @@ def set_amount(
     client: Client = Depends(get_user_client),
     user_id: str = Depends(get_current_user_id),
 ):
-    """Menge setzen (in der festen Einheit der Zutat). Menge 0 entfernt das Lebensmittel aus dem Vorrat."""
+    """Menge setzen (in der festen Einheit der Zutat). Menge 0 entfernt das Lebensmittel aus dem Vorrat,
+    damit ist auch die Markierung "Bald verbrauchen" weg. Sonst bleibt die Markierung erhalten."""
     if body.amount == 0:
         client.table("pantry_item").delete().eq("user_id", user_id).eq("ingredient_id", ingredient_id).execute()
     else:
@@ -59,3 +66,20 @@ def set_amount(
             on_conflict="user_id,ingredient_id",
         ).execute()
     return {"ingredient_id": ingredient_id, "amount": body.amount}
+
+
+@router.put("/{ingredient_id}/use-soon")
+def set_use_soon(
+    ingredient_id: int,
+    body: UseSoonIn,
+    client: Client = Depends(get_user_client),
+    user_id: str = Depends(get_current_user_id),
+):
+    """Markierung "Bald verbrauchen" setzen oder entfernen. Geht nur für Lebensmittel, die im Vorrat sind."""
+    res = (
+        client.table("pantry_item").update({"use_soon": body.enabled})
+        .eq("user_id", user_id).eq("ingredient_id", ingredient_id).execute()
+    )
+    if not res.data:
+        raise HTTPException(status_code=404, detail="Lebensmittel ist nicht im Vorrat")
+    return {"ingredient_id": ingredient_id, "use_soon": body.enabled}

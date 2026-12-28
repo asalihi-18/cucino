@@ -6,6 +6,7 @@ import Onboarding from './pages/Onboarding.jsx'
 import Recipes from './pages/Recipes.jsx'
 import RecipeDetail from './pages/RecipeDetail.jsx'
 import Rating from './pages/Rating.jsx'
+import Cook from './pages/Cook.jsx'
 import Swipe from './pages/Swipe.jsx'
 import Pantry from './pages/Pantry.jsx'
 import Shopping from './pages/Shopping.jsx'
@@ -13,7 +14,8 @@ import Profile from './pages/Profile.jsx'
 import Library from './pages/Library.jsx'
 
 // Wer nicht angemeldet ist, kommt zum Login. Wer den Fragebogen noch nicht ausgefüllt hat, zum Fragebogen.
-function RequireOnboarded() {
+// tabs = false: Seite ohne Tab-Leiste (Kochmodus)
+function RequireOnboarded({ tabs = true }) {
   const { session, profile, loading } = useAuth()
   if (loading) return <p className="center">Lädt …</p>
   if (!session) return <Navigate to="/login" replace />
@@ -21,7 +23,7 @@ function RequireOnboarded() {
   return (
     <>
       <Outlet />
-      <TabBar />
+      {tabs && <TabBar />}
     </>
   )
 }
@@ -50,6 +52,9 @@ export default function App() {
         <Route path="/shopping" element={<Shopping />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/library" element={<Library />} />
+      </Route>
+      <Route element={<RequireOnboarded tabs={false} />}>
+        <Route path="/recipes/:id/cook" element={<Cook />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

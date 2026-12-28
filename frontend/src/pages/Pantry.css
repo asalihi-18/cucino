@@ -74,13 +74,25 @@
 }
 .pt-item.in { background: var(--p-maroon); border-color: var(--p-maroon); color: #fff; }
 .pt-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.pt-name { min-width: 0; padding-top: 6px; font-size: 16px; font-weight: 600; line-height: 1.25; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.pt-label { min-width: 0; padding-top: 6px; }
+.pt-name { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .pt-letter {
   flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
   background: var(--p-sand); color: var(--p-maroon);
   font-family: Georgia, serif; font-style: italic; font-size: 18px;
 }
-.pt-item.in .pt-letter { background: var(--p-blue); }
+
+/* Uhr: "Bald verbrauchen" markieren. Der sichtbare Kreis ist 34px, die Tippfläche 44px. */
+.pt-clock {
+  flex: none; position: relative; width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 50%; background: transparent; color: #fff; cursor: pointer;
+}
+.pt-clock::after { content: ""; position: absolute; inset: -6.5px; border-radius: 50%; }
+.pt-clock.on { background: var(--p-sand); border-color: var(--p-sand); color: var(--p-maroon); }
+.pt-clock:active { transform: scale(.94); }
+.pt-soon { display: block; margin-top: 3px; font-size: 13px; color: var(--p-sand); }
+.pt-hint { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 14px; font-size: 13px; line-height: 1.4; color: var(--p-muted); }
+.pt-hint svg { flex: none; }
 
 .pt-add {
   display: flex; align-items: center; justify-content: center; gap: 7px;

@@ -25,3 +25,13 @@ def test_menge_wird_geprueft():
         AmountIn(amount=-5)
     with pytest.raises(ValidationError):
         AmountIn(amount=10**7)
+
+
+def test_markierung_bald_verbrauchen_im_katalog():
+    categories = [{"id": 1, "name": "Gemüse"}]
+    ingredients = [
+        {"id": 10, "name": "Spinat", "unit": "g", "is_staple": False, "category_id": 1},
+        {"id": 11, "name": "Zwiebel", "unit": "stk", "is_staple": False, "category_id": 1},
+    ]
+    items = group_catalog(categories, ingredients, {10: 200, 11: 2}, use_soon={10})[0]["items"]
+    assert {i["name"]: i["use_soon"] for i in items} == {"Spinat": True, "Zwiebel": False}

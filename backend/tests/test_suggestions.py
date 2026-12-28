@@ -114,3 +114,43 @@ def test_auswahl_wird_markiert():
     recipes = [_recipe(1, [_ing(10, 100)]), _recipe(2, [_ing(11, 100)])]
     res = build_suggestions(recipes, _profile(), pantry={}, swipes={}, selected_ids={2})
     assert {r["id"]: r["selected"] for r in res["recipes"]} == {1: False, 2: True}
+
+
+# ---------- "Bald verbrauchen" ----------
+def _use_soon_recipes():
+    return [
+        _recipe(1, [_ing(10, 100)]),                                          # alles da
+        _recipe(2, [_ing(20, 100), _ing(30, 100), _ing(31, 100)]),            # nutzt 20, es fehlen 2
+        _recipe(3, [_ing(20, 100), _ing(30, 100)]),                           # nutzt 20, es fehlt 1
+        _recipe(4, [_ing(10, 100), _ing(32, 100)]),                           # es fehlt 1
+    ]
+
+
+def test_bald_verbrauchen_zaehlt_wie_eine_fehlende_zutat_weniger():
+    pantry = {10: 500, 20: 500}
+    ohne = build_suggestions(_use_soon_recipes(), _profile(), pantry, swipes={})
+    assert _ids(ohne)[0] == 1 and _ids(ohne)[-1] == 2
+    mit = build_suggestions(_use_soon_recipes(), _profile(), pantry, swipes={}, use_soon={20})
+    # 1 und 3 stehen gleich (0), dann zuerst sofort kochbar; 2 zieht mit 4 gleich (1), 4 hat weniger fehlend
+    assert _ids(mit) == [1, 3, 4, 2]
+    assert {r["id"]: r["rescues"] for r in mit["recipes"]} == {1: [], 2: ["Zutat 20"], 3: ["Zutat 20"], 4: []}
+
+
+def test_ziel_weniger_wegwerfen_zaehlt_doppelt():
+    res = build_suggestions(_use_soon_recipes(), _profile(goals={"weniger wegwerfen"}), {10: 500, 20: 500},
+                            swipes={}, use_soon={20})
+    assert _ids(res) == [3, 1, 2, 4]
+
+
+def test_bald_verbrauchen_hebt_harte_regeln_nicht_auf():
+    recipes = [_recipe(1, [_ing(20, 100)], allergens=[1]), _recipe(2, [_ing(20, 100)], diet="alles")]
+    res = build_suggestions(recipes, _profile(diet="vegan", allergen_ids={1}), {20: 500}, swipes={}, use_soon={20})
+    assert _ids(res) == []
+
+
+def test_bald_verbrauchen_ohne_vorrat_oder_als_grundzutat_zaehlt_nicht():
+    recipes = [_recipe(1, [_ing(20, 100), _ing(40, 5, staple=True)])]
+    res = build_suggestions(recipes, _profile(), {10: 1, 40: 100}, swipes={}, use_soon={20, 40})
+    assert res["recipes"][0]["rescues"] == []
+    res = build_suggestions(recipes, _profile(staples_always_available=False), {40: 100}, swipes={}, use_soon={40})
+    assert res["recipes"][0]["rescues"] == ["Zutat 40"]
