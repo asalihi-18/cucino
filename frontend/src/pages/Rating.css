@@ -87,7 +87,21 @@
   height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--f-blue);
   color: var(--f-dark); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
 }
-.fb-pantry-link:disabled { opacity: .6; cursor: default; }
+.fb-pantry-link:disabled, .fb-pantry-plain:disabled { opacity: .6; cursor: default; }
+.fb-pantry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.fb-pantry-plain {
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 2px; border: 0; background: none;
+  color: var(--f-maroon); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+/* Was abgezogen wird: "Blattspinat  300 g → 100 g" */
+.fb-changes { margin: 0 0 16px; padding: 0; list-style: none; }
+.fb-changes li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0;
+  border-top: 1.5px solid var(--f-border); font-size: 15px;
+}
+.fb-change { margin-left: auto; color: var(--f-muted); }
+.fb-change strong { color: var(--f-dark); }
+.fb-pantry .fb-error { margin: 0 0 14px; color: #8c1d18; font-size: 13px; }
 
 /* "Speichern" schwebt über der Tab-Leiste */
 .fb-cta-wrap {

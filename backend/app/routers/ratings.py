@@ -21,7 +21,7 @@ def rate_recipe(body: RatingIn, client: Client = Depends(get_user_client), user_
 
     War das Rezept ausgewählt, wird diese Auswahl zu "gekocht" (es verschwindet damit aus der Einkaufsliste).
     Sonst entsteht ein neuer Eintrag. Mehrmals kochen ist möglich, es zählt die neueste Bewertung.
-    Der Vorrat wird dabei NICHT verändert, die Nutzerin passt ihn selbst an.
+    Der Vorrat wird dabei NICHT verändert. Dafür gibt es den Button "Vom Vorrat abziehen" (POST /pantry/cooked/{id}).
     """
     cooked = {"status": "COOKED", "rating": body.rating, "cooked_at": datetime.now(timezone.utc).isoformat()}
     open_rows = (
